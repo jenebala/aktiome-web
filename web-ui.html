@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex"><!-- test phase: remove when the site is final -->
+<link rel="stylesheet" href="site.css">
+<title>AktIOme - Web interface</title>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <a class="brand" href="index.html">AktIOme<small>lighting control module</small></a>
+  <span class="current">Web interface</span>
+  <button class="nav-toggle" aria-label="Menu" onclick="document.getElementById('topbar').classList.toggle('nav-open')">&#9776;</button>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="panels.html">Panels</a>
+    <a href="web-ui.html" class="active">Web interface</a>
+    <a href="downloads.html">Downloads</a>
+    <a href="hu/web-ui.html" class="lang" hreflang="hu" lang="hu">Magyar</a>
+  </nav>
+</header>
+
+<main class="main"><div class="page">
+
+  <section class="card">
+    <h1>The device web interface</h1>
+    <p>Every module has its own web interface. Open <code>http://aktiome-xxxxxx.local</code> (or the IP address shown on the OLED)
+      in any browser on the same network. It works on phones too, in light and dark mode.</p>
+    <p class="hint">First start: connect to the WiFi access point <code>AktIOme-XXXXXX</code> and choose your home WiFi network.</p>
+  </section>
+
+  <div class="cols2">
+    <section class="card tour">
+      <h1>Home <span class="badge busy">/</span></h1>
+      <div class="shot">
+        <div class="chrome"><i></i><i></i><i></i><span>aktiome-xxxxxx.local/</span></div>
+        <div class="ph wide"><div><b>Screenshot: Home</b>MQTT settings, device info, terminal</div></div>
+      </div>
+      <p class="cap">MQTT broker, port, TLS, user and main topic; device and WiFi information with the MQTT status;
+        a command terminal to the STM32.</p>
+    </section>
+
+    <section class="card tour">
+      <h1>IO Config <span class="badge busy">/io</span></h1>
+      <div class="shot">
+        <div class="chrome"><i></i><i></i><i></i><span>aktiome-xxxxxx.local/io</span></div>
+        <div class="ph wide"><div><b>Screenshot: IO Config</b>channel picker + editor</div></div>
+      </div>
+      <p class="cap">Pick a channel from the color-coded grid and set its type, inputs, outputs, timer, edge, function
+        and MQTT name. Values are read from and saved to the STM32.</p>
+    </section>
+
+    <section class="card tour">
+      <h1>Ambient <span class="badge busy">/ambient</span></h1>
+      <div class="shot">
+        <div class="chrome"><i></i><i></i><i></i><span>aktiome-xxxxxx.local/ambient</span></div>
+        <div class="ph wide"><div><b>Screenshot: Ambient</b>color picker and presets</div></div>
+      </div>
+      <p class="cap">Color of the module's three RGB LEDs, from a color picker or a preset swatch.</p>
+    </section>
+
+    <section class="card tour">
+      <h1>Inverter <span class="badge busy">/inv</span></h1>
+      <div class="shot">
+        <div class="chrome"><i></i><i></i><i></i><span>aktiome-xxxxxx.local/inv</span></div>
+        <div class="ph wide"><div><b>Screenshot: Inverter</b>live values, PV1 / PV2, priority</div></div>
+      </div>
+      <p class="cap">Live values of a PI30 (Voltronic-type) solar inverter: PV, battery, load, PV1 / PV2,
+        and the output source priority (Utility / Solar / SBU).</p>
+    </section>
+
+    <section class="card tour">
+      <h1>Firmware update <span class="badge busy">/fw</span></h1>
+      <div class="shot">
+        <div class="chrome"><i></i><i></i><i></i><span>aktiome-xxxxxx.local/fw</span></div>
+        <div class="ph wide"><div><b>Screenshot: OTA</b>ESP32 and STM32 firmware cards</div></div>
+      </div>
+      <p class="cap">Upload a new <code>.bin</code> for the ESP32, or for the STM32 &ndash; the ESP32 flashes it through
+        the STM32 bootloader. Firmware files are on the <a href="downloads.html">Downloads</a> page.</p>
+    </section>
+
+    <section class="card tour">
+      <h1>Phone view</h1>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="ph" style="aspect-ratio:9/16"><div><b>Phone</b>light mode</div></div>
+        <div class="ph" style="aspect-ratio:9/16"><div><b>Phone</b>dark mode</div></div>
+      </div>
+      <p class="cap">On a phone the menu folds into a &#9776; button. Dark mode follows the phone's setting.</p>
+    </section>
+  </div>
+
+</div></main>
+
+<footer class="foot"><div class="in">
+  <div><b>AktIOme</b> &middot; lighting control module<br>&copy; 2026 AktIOme</div>
+  <div>Contact: <span class="ph-inline">contact e-mail &ndash; placeholder</span></div>
+  <div><a href="downloads.html">Firmware downloads</a></div>
+</div></footer>
+</body>
+</html>

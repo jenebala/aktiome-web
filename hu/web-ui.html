@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex"><!-- test phase: remove when the site is final -->
+<link rel="stylesheet" href="../site.css">
+<title>AktIOme - Webes felület</title>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <a class="brand" href="index.html">AktIOme<small>világításvezérlő modul</small></a>
+  <span class="current">Webes felület</span>
+  <button class="nav-toggle" aria-label="Menü" onclick="document.getElementById('topbar').classList.toggle('nav-open')">&#9776;</button>
+  <nav class="nav">
+    <a href="index.html">Kezdőlap</a>
+    <a href="panels.html">Panelek</a>
+    <a href="web-ui.html" class="active">Webes felület</a>
+    <a href="downloads.html">Letöltések</a>
+    <a href="../web-ui.html" class="lang" hreflang="en" lang="en">English</a>
+  </nav>
+</header>
+
+<main class="main"><div class="page">
+
+  <section class="card">
+    <h1>Az eszköz webes felülete</h1>
+    <p>Minden modulnak saját webes felülete van. Nyisd meg a <code>http://aktiome-xxxxxx.local</code> címet (vagy az OLED-en látható
+      IP-címet) bármelyik böngészőben ugyanazon a hálózaton. Telefonon is működik, világos és sötét módban is.
+      A felület nyelve angol.</p>
+    <p class="hint">Első indításkor csatlakozz az <code>AktIOme-XXXXXX</code> WiFi hozzáférési ponthoz, és válaszd ki az otthoni WiFi hálózatot.</p>
+  </section>
+
+  <div class="cols2">
+    <section class="card tour">
+      <h1>Home <span class="badge busy">/</span></h1>
+      <div class="shot">
+        <div class="chrome"><i></i><i></i><i></i><span>aktiome-xxxxxx.local/</span></div>
+        <div class="ph wide"><div><b>Képernyőkép: Home</b>MQTT beállítások, eszközadatok, terminál</div></div>
+      </div>
+      <p class="cap">MQTT bróker, port, TLS, felhasználó és fő topic; eszköz- és WiFi-adatok az MQTT állapottal;
+        parancsterminál az STM32 felé.</p>
+    </section>
+
+    <section class="card tour">
+      <h1>IO Config <span class="badge busy">/io</span></h1>
+      <div class="shot">
+        <div class="chrome"><i></i><i></i><i></i><span>aktiome-xxxxxx.local/io</span></div>
+        <div class="ph wide"><div><b>Képernyőkép: IO Config</b>csatornaválasztó + szerkesztő</div></div>
+      </div>
+      <p class="cap">A színkódolt rácsból kiválasztott csatornának beállítható a típusa, bemenetei, kimenetei, időzítője, éle,
+        funkciója és MQTT neve. Az értékek közvetlenül az STM32-ből jönnek és oda mentődnek.</p>
+    </section>
+
+    <section class="card tour">
+      <h1>Ambient <span class="badge busy">/ambient</span></h1>
+      <div class="shot">
+        <div class="chrome"><i></i><i></i><i></i><span>aktiome-xxxxxx.local/ambient</span></div>
+        <div class="ph wide"><div><b>Képernyőkép: Ambient</b>színválasztó és előre beállított színek</div></div>
+      </div>
+      <p class="cap">A modul három RGB LED-jének színe, színválasztóval vagy egy előre beállított színnel.</p>
+    </section>
+
+    <section class="card tour">
+      <h1>Inverter <span class="badge busy">/inv</span></h1>
+      <div class="shot">
+        <div class="chrome"><i></i><i></i><i></i><span>aktiome-xxxxxx.local/inv</span></div>
+        <div class="ph wide"><div><b>Képernyőkép: Inverter</b>élő értékek, PV1 / PV2, prioritás</div></div>
+      </div>
+      <p class="cap">Egy PI30 protokollú (Voltronic-típusú) napelemes inverter élő értékei: PV, akkumulátor, terhelés, PV1 / PV2,
+        valamint a kimeneti forrás prioritása (Utility / Solar / SBU).</p>
+    </section>
+
+    <section class="card tour">
+      <h1>Firmware-frissítés <span class="badge busy">/fw</span></h1>
+      <div class="shot">
+        <div class="chrome"><i></i><i></i><i></i><span>aktiome-xxxxxx.local/fw</span></div>
+        <div class="ph wide"><div><b>Képernyőkép: OTA</b>ESP32 és STM32 firmware kártya</div></div>
+      </div>
+      <p class="cap">Új <code>.bin</code> feltöltése az ESP32-re, vagy az STM32-re &ndash; ezt az ESP32 az STM32 bootloaderén
+        keresztül égeti be. A firmware fájlok a <a href="downloads.html">Letöltések</a> oldalon vannak.</p>
+    </section>
+
+    <section class="card tour">
+      <h1>Telefonos nézet</h1>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="ph" style="aspect-ratio:9/16"><div><b>Telefon</b>világos mód</div></div>
+        <div class="ph" style="aspect-ratio:9/16"><div><b>Telefon</b>sötét mód</div></div>
+      </div>
+      <p class="cap">Telefonon a menü egy &#9776; gomb mögé kerül. A sötét mód a telefon beállítását követi.</p>
+    </section>
+  </div>
+
+</div></main>
+
+<footer class="foot"><div class="in">
+  <div><b>AktIOme</b> &middot; világításvezérlő modul<br>&copy; 2026 AktIOme</div>
+  <div>Kapcsolat: <span class="ph-inline">kapcsolati e-mail &ndash; helykitöltő</span></div>
+  <div><a href="downloads.html">Firmware letöltések</a></div>
+</div></footer>
+</body>
+</html>

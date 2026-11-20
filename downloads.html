@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex"><!-- test phase: remove when the site is final -->
+<link rel="stylesheet" href="site.css">
+<title>AktIOme - Downloads</title>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <a class="brand" href="index.html">AktIOme<small>lighting control module</small></a>
+  <span class="current">Downloads</span>
+  <button class="nav-toggle" aria-label="Menu" onclick="document.getElementById('topbar').classList.toggle('nav-open')">&#9776;</button>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="panels.html">Panels</a>
+    <a href="web-ui.html">Web interface</a>
+    <a href="downloads.html" class="active">Downloads</a>
+    <a href="hu/downloads.html" class="lang" hreflang="hu" lang="hu">Magyar</a>
+  </nav>
+</header>
+
+<main class="main"><div class="page">
+
+  <div class="banner" id="exampleBanner" hidden><b>Example data.</b> The versions, sizes and checksums below come from a sample
+    <code>fw/manifest.json</code> &ndash; there are no real files to download yet.</div>
+
+  <div class="cols2" id="fwCards">
+    <section class="card dl"><h1>ESP32 firmware</h1><p class="muted"><span class="badge busy"><i class="spin"></i>Loading&hellip;</span></p></section>
+    <section class="card dl"><h1>STM32 firmware</h1><p class="muted"><span class="badge busy">Loading&hellip;</span></p></section>
+  </div>
+
+  <div class="cols2">
+    <section class="card">
+      <h1>How to update</h1>
+      <ol class="steps">
+        <li>Download the <code>.bin</code> file and check its SHA-256 if you like.</li>
+        <li>Open the module's web interface and go to <b>OTA</b> (<code>/fw</code>).</li>
+        <li>ESP32 firmware: <b>ESP Firmware</b> card &rarr; choose the file &rarr; <b>Upload File</b>. The module restarts.</li>
+        <li>STM32 firmware: the <b>STM32</b> card on the same page. The ESP32 flashes it through the STM32 bootloader;
+          the channel configuration on the SD card is kept.</li>
+      </ol>
+      <p class="hint">Check the SHA-256 on Windows: <code>certutil -hashfile file.bin SHA256</code></p>
+    </section>
+
+    <section class="card">
+      <h1>Update feed</h1>
+      <p>The list above is read from <a href="fw/manifest.json"><code>fw/manifest.json</code></a>. The same file is meant
+        to be read later by the module itself, so it can show <i>&ldquo;update available&rdquo;</i> on its OTA page.</p>
+      <div class="kv"><span>Product</span><b id="mProduct">&ndash;</b></div>
+      <div class="kv"><span>Channel</span><b id="mChannel">&ndash;</b></div>
+      <div class="kv"><span>Updated</span><b id="mUpdated">&ndash;</b></div>
+      <details style="margin-top:12px"><summary>Show manifest.json</summary><pre class="code" id="mRaw"></pre></details>
+    </section>
+  </div>
+
+</div></main>
+
+<footer class="foot"><div class="in">
+  <div><b>AktIOme</b> &middot; lighting control module<br>&copy; 2026 AktIOme</div>
+  <div>Contact: <span class="ph-inline">contact e-mail &ndash; placeholder</span></div>
+  <div><a href="downloads.html">Firmware downloads</a></div>
+</div></footer>
+
+<script>
+(function(){
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function size(b){ return b>=1048576 ? (b/1048576).toFixed(2)+' MB' : Math.round(b/1024)+' KB'; }
+  function $(id){ return document.getElementById(id); }
+
+  function card(title, chip, fw, example){
+    if(!fw) return '<section class="card dl"><h1>'+title+'</h1><p class="muted">No release yet.</p></section>';
+    var file = (fw.url||'').split('/').pop();
+    var notes = (fw.notes||[]).map(function(n){ return '<li>'+esc(n)+'</li>'; }).join('');
+    return '<section class="card dl">'+
+      '<div class="head"><h1>'+title+'</h1></div>'+
+      '<div class="ver">v'+esc(fw.version)+'</div>'+
+      '<div class="tags" style="margin-bottom:10px"><span><i></i>'+chip+'</span>'+
+        (example?'<span style="--c:var(--warn)"><i></i>example</span>':'')+'</div>'+
+      '<div class="kv"><span>Release date</span><b>'+esc(fw.date)+'</b></div>'+
+      '<div class="kv"><span>File</span><b>'+esc(file)+'</b></div>'+
+      '<div class="kv"><span>Size</span><b>'+size(fw.size)+' <span class="hint">('+Number(fw.size).toLocaleString('en')+' bytes)</span></b></div>'+
+      '<div class="kv col"><span>SHA-256 <span class="hint">click to copy</span></span>'+
+        '<div class="sha" title="Click to copy">'+esc(fw.sha256)+'</div></div>'+
+      '<h2>Changes</h2><ul class="notes">'+(notes||'<li class="muted">&ndash;</li>')+'</ul>'+
+      '<a class="btn dlbtn" href="'+esc(fw.url)+'" download>Download '+esc(file)+'</a>'+
+      '</section>';
+  }
+
+  fetch('fw/manifest.json',{cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.text();
+  }).then(function(txt){
+    var m = JSON.parse(txt);
+    $('exampleBanner').hidden = !m.example;
+    $('fwCards').innerHTML = card('ESP32 firmware','ESP32 board · WiFi / MQTT / web', m.esp, m.example) +
+                             card('STM32 firmware','STM32 board · IO controller', m.stm, m.example);
+    $('mProduct').textContent = m.product||'–';
+    $('mChannel').textContent = m.channel||'–';
+    $('mUpdated').textContent = m.updated||'–';
+    $('mRaw').textContent = txt;
+
+    document.querySelectorAll('.sha').forEach(function(el){
+      el.addEventListener('click', function(){
+        if(navigator.clipboard) navigator.clipboard.writeText(el.textContent);
+        var old = el.style.borderColor; el.style.borderColor = 'var(--ok)';
+        setTimeout(function(){ el.style.borderColor = old; }, 700);
+      });
+    });
+    if(m.example) document.querySelectorAll('.dlbtn').forEach(function(a){
+      a.addEventListener('click', function(e){ e.preventDefault(); alert('Example manifest - there is no real file yet.'); });
+    });
+  }).catch(function(e){
+    $('fwCards').innerHTML = '<section class="card dl"><h1>Firmware</h1><p><span class="badge err">Could not load fw/manifest.json</span></p>'+
+      '<p class="hint">'+esc(e.message)+'. Open the page through a web server (not as a local file).</p></section>';
+  });
+})();
+</script>
+</body>
+</html>

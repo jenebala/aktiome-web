@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "example": true,
+  "comment": "EXAMPLE DATA - placeholder values, not a real release. Remove 'example' when publishing real files.",
+  "product": "aktiome",
+  "channel": "stable",
+  "updated": "2026-11-20",
+  "esp": {
+    "version": "2.0.0",
+    "date": "2026-11-20",
+    "url": "https://aktiome.com/fw/esp/aktiome-esp32-2.0.0.bin",
+    "size": 1048576,
+    "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "notes": [
+      "Example entry - replace with the real changelog",
+      "Example: web login (optional)",
+      "Example: inverter page"
+    ]
+  },
+  "stm": {
+    "version": "1.0.0",
+    "date": "2026-11-20",
+    "url": "https://aktiome.com/fw/stm/aktiome-stm32-1.0.0.bin",
+    "size": 262144,
+    "sha256": "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+    "notes": [
+      "Example entry - replace with the real changelog",
+      "Example: multi-level MQTT main topic"
+    ]
+  }
+}

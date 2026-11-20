@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex"><!-- test phase: remove when the site is final -->
+<link rel="stylesheet" href="site.css">
+<title>AktIOme - Panels</title>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <a class="brand" href="index.html">AktIOme<small>lighting control module</small></a>
+  <span class="current">Panels</span>
+  <button class="nav-toggle" aria-label="Menu" onclick="document.getElementById('topbar').classList.toggle('nav-open')">&#9776;</button>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="panels.html" class="active">Panels</a>
+    <a href="web-ui.html">Web interface</a>
+    <a href="downloads.html">Downloads</a>
+    <a href="hu/panels.html" class="lang" hreflang="hu" lang="hu">Magyar</a>
+  </nav>
+</header>
+
+<main class="main"><div class="page">
+
+  <section class="card">
+    <h1>The module</h1>
+    <p>AktIOme is built from two stacked PCBs. The lower <b>STM32 board</b> carries the peripherals and does the
+      control; the upper <b>ESP32 board</b> connects it to the network. The two boards talk over a UART link.</p>
+    <div class="ph wide" style="aspect-ratio:auto;height:clamp(160px,28vw,300px)"><div><b>Photo: the assembled module</b>both boards stacked, side view</div></div>
+  </section>
+
+  <div class="cols2">
+    <section class="card">
+      <h1>STM32 board &ndash; IO controller</h1>
+      <div class="ph"><div><b>Photo: STM32 board</b>top side</div></div>
+      <div class="ph-row">
+        <div class="ph"><div>Bottom side</div></div>
+        <div class="ph"><div>Connectors</div></div>
+        <div class="ph"><div>OLED</div></div>
+      </div>
+      <h2>Hardware</h2>
+      <div class="kv"><span>Microcontroller</span><b>STM32F405RG</b></div>
+      <div class="kv"><span>Outputs</span><b>PWM, relay</b></div>
+      <div class="kv"><span>Inputs</span><b>24 V</b></div>
+      <div class="kv"><span>Buses</span><b>CAN, RS485, I2C</b></div>
+      <div class="kv"><span>Sensors</span><b>DS18B20 temperature</b></div>
+      <div class="kv"><span>Display</span><b>OLED</b></div>
+      <div class="kv"><span>Configuration storage</span><b>SD card</b></div>
+      <h2>Role</h2>
+      <ul>
+        <li>Runs the channels: IO, shutter, PWM, RGB / CCT dimming, impulse meter, thermostat.</li>
+        <li>IO can be extended with I2C IO expanders; further modules can be chained to it.</li>
+        <li>Shows status and the network address on the OLED.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h1>ESP32 board &ndash; network front end</h1>
+      <div class="ph"><div><b>Photo: ESP32 board</b>top side</div></div>
+      <div class="ph-row">
+        <div class="ph"><div>Bottom side</div></div>
+        <div class="ph"><div>Antenna side</div></div>
+        <div class="ph"><div>Header</div></div>
+      </div>
+      <h2>Hardware</h2>
+      <div class="kv"><span>Module</span><b>ESP32-WROOM-32E, 8 MB flash</b></div>
+      <div class="kv"><span>Network</span><b>WiFi, PCB antenna</b></div>
+      <div class="kv"><span>Link to the STM32</span><b>UART</b></div>
+      <h2>Role</h2>
+      <ul>
+        <li>WiFi with a setup access point for the first configuration.</li>
+        <li>MQTT client (optionally TLS) &ndash; bridges the STM32 to the smart home system.</li>
+        <li>Web interface for all settings.</li>
+        <li>Firmware updates over the network for itself <i>and</i> for the STM32 (through the STM32 bootloader).</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="card">
+    <h1>Expansion</h1>
+    <div class="cols2">
+      <div>
+        <div class="ph wide"><div><b>Photo: chained modules</b>two or more modules connected</div></div>
+        <p class="cap" style="margin-top:10px">Modules can be chained. Chained modules connect to the STM32 of the main module.</p>
+      </div>
+      <div>
+        <div class="ph wide"><div><b>Photo: I2C IO expander</b>extension board</div></div>
+        <p class="cap" style="margin-top:10px">More inputs and outputs can be added with I2C IO expanders.</p>
+      </div>
+    </div>
+  </section>
+
+</div></main>
+
+<footer class="foot"><div class="in">
+  <div><b>AktIOme</b> &middot; lighting control module<br>&copy; 2026 AktIOme</div>
+  <div>Contact: <span class="ph-inline">contact e-mail &ndash; placeholder</span></div>
+  <div><a href="downloads.html">Firmware downloads</a></div>
+</div></footer>
+</body>
+</html>

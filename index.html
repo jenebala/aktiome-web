@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex"><!-- test phase: remove when the site is final -->
+<meta name="description" content="AktIOme – a small PLC-like lighting control module for smart homes, integrated over MQTT.">
+<link rel="stylesheet" href="site.css">
+<title>AktIOme - Lighting control module</title>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <a class="brand" href="index.html">AktIOme<small>lighting control module</small></a>
+  <span class="current">Home</span>
+  <button class="nav-toggle" aria-label="Menu" onclick="document.getElementById('topbar').classList.toggle('nav-open')">&#9776;</button>
+  <nav class="nav">
+    <a href="index.html" class="active">Home</a>
+    <a href="panels.html">Panels</a>
+    <a href="web-ui.html">Web interface</a>
+    <a href="downloads.html">Downloads</a>
+    <a href="hu/index.html" class="lang" hreflang="hu" lang="hu">Magyar</a>
+  </nav>
+</header>
+
+<main class="main"><div class="page">
+
+  <section class="card hero">
+    <div>
+      <div class="eyebrow">Smart home &middot; MQTT &middot; Lighting</div>
+      <h1 class="big">A small PLC-like module for lighting control</h1>
+      <p class="lead">AktIOme switches and dims the lights of a home and connects them to your smart home system over MQTT.
+        An STM32 does the real-time control, an ESP32 gives it WiFi, MQTT and a web interface for configuration.</p>
+      <div class="cta">
+        <a class="btn" href="panels.html">See the panels</a>
+        <a class="btn btn-secondary" href="web-ui.html">Tour the web interface</a>
+      </div>
+    </div>
+    <div class="ph"><div><b>Product photo</b>assembled module (both boards)</div></div>
+  </section>
+
+  <div class="cols3">
+    <div class="card feat"><div class="ico">&#9881;</div><div>
+      <h3>Real control on the STM32</h3>
+      <p>Outputs, inputs, timers and channel logic run on an STM32 microcontroller. The channel configuration is stored on an SD card.</p>
+    </div></div>
+    <div class="card feat"><div class="ico">&#8645;</div><div>
+      <h3>MQTT integration</h3>
+      <p>Every module publishes its states and listens for commands under its own topic. TLS is supported for cloud brokers.</p>
+    </div></div>
+    <div class="card feat"><div class="ico">&#9783;</div><div>
+      <h3>Web configuration</h3>
+      <p>Channels, MQTT, ambient LEDs and firmware updates are set up in the browser &ndash; no app or cloud account needed.</p>
+    </div></div>
+  </div>
+
+  <section class="card">
+    <h1>How it fits together</h1>
+    <div class="flow">
+      <div class="node"><b>Smart home</b><small>MQTT broker, home automation software, phone or PC browser</small></div>
+      <div class="arrow"><em>&#8644;</em>WiFi<br>MQTT &middot; HTTP</div>
+      <div class="node key"><b>ESP32 board</b><small>WiFi, MQTT client, web interface, firmware updates for both chips</small></div>
+      <div class="arrow"><em>&#8644;</em>UART</div>
+      <div class="node key"><b>STM32 board</b><small>PWM and relay outputs, 24&nbsp;V inputs, CAN, RS485, DS18B20, OLED</small></div>
+      <div class="arrow"><em>&#8644;</em>chain</div>
+      <div class="node"><b>More modules</b><small>chained modules and I2C IO expanders, connected to the STM32</small></div>
+    </div>
+  </section>
+
+  <div class="cols2">
+    <section class="card">
+      <h1>Two stacked boards</h1>
+      <p>The module is a sandwich of two PCBs. The <b>STM32 board</b> carries the peripherals and does the control;
+        the <b>ESP32 board</b> on top is the network front end.</p>
+      <h2>STM32 board</h2>
+      <div class="tags">
+        <span><i></i>PWM outputs</span><span><i></i>Relay outputs</span><span><i></i>24 V inputs</span>
+        <span><i></i>CAN</span><span><i></i>RS485</span><span><i></i>DS18B20 sensors</span><span><i></i>OLED display</span>
+      </div>
+      <h2>ESP32 board</h2>
+      <div class="tags">
+        <span><i></i>WiFi</span><span><i></i>MQTT (TLS optional)</span><span><i></i>Web configuration</span><span><i></i>OTA updates</span>
+      </div>
+      <p style="margin-top:16px"><a href="panels.html">More about the panels &rarr;</a></p>
+    </section>
+
+    <section class="card">
+      <h1>Channel types</h1>
+      <p>Each channel links inputs to outputs with its own function, timer and MQTT name.</p>
+      <div class="tags">
+        <span style="--c:#0d9488"><i></i>IO</span>
+        <span style="--c:#7c3aed"><i></i>Shutter</span>
+        <span style="--c:#2563eb"><i></i>MQTT</span>
+        <span style="--c:#d97706"><i></i>PWM</span>
+        <span style="--c:#db2777"><i></i>RGB PWM</span>
+        <span style="--c:#ca8a04"><i></i>CCT PWM</span>
+        <span style="--c:#0891b2"><i></i>Impulse meter</span>
+        <span style="--c:#dc2626"><i></i>Thermostat</span>
+      </div>
+      <h2>Expandable</h2>
+      <ul>
+        <li>IO can be extended with I2C IO expanders.</li>
+        <li>Modules can be chained; chained modules connect to the STM32.</li>
+        <li>Reads PI30 (Voltronic-type) solar inverters and publishes their values over MQTT.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="card">
+    <h1>On your network</h1>
+    <div class="cols2" style="gap:6px 30px">
+      <div>
+        <div class="kv"><span>Setup</span><b>WiFi access point <code>AktIOme-XXXXXX</code></b></div>
+        <div class="kv"><span>Address</span><b><code>aktiome-xxxxxx.local</code></b></div>
+        <div class="kv"><span>Default MQTT topic</span><b><code>aktiome/xxxxxx/</code></b></div>
+      </div>
+      <div>
+        <div class="kv"><span>Module &rarr; MQTT</span><b><code>&lt;topic&gt;out/&hellip;</code></b></div>
+        <div class="kv"><span>MQTT &rarr; module</span><b><code>&lt;topic&gt;in/&hellip;</code></b></div>
+        <div class="kv"><span>Firmware update</span><b>from the browser (ESP32 and STM32)</b></div>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:10px">XXXXXX = device ID, the last 3 bytes of the WiFi MAC address, so several modules can share one network.</p>
+  </section>
+
+</div></main>
+
+<footer class="foot"><div class="in">
+  <div><b>AktIOme</b> &middot; lighting control module<br>&copy; 2026 AktIOme</div>
+  <div>Contact: <span class="ph-inline">contact e-mail &ndash; placeholder</span></div>
+  <div><a href="downloads.html">Firmware downloads</a></div>
+</div></footer>
+</body>
+</html>
