@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AktIOme webes felület – vezérlés, energia és szerviz a böngészőben</title>
+<link rel="alternate" hreflang="en" href="web.html"><link rel="alternate" hreflang="hu" href="web_hu.html">
+
+<meta name="description" content="Az AktIOme vezérlő saját weboldalakat szolgál ki: helyiségek vezérlése, jelenetek, termosztátok, energia- és hőmérséklet-előzmények, öntözés, hibanapló és diagnosztika. Nem kell hozzá app vagy felhő.">
+<script>(function(){var t;try{t=localStorage.getItem('aktTheme')}catch(e){}var m=matchMedia('(prefers-color-scheme: dark)');function set(d){document.documentElement.setAttribute('data-theme',d?'dark':'light')}set(t?t==='dark':m.matches);m.addEventListener&&m.addEventListener('change',function(e){var s;try{s=localStorage.getItem('aktTheme')}catch(x){}if(!s)set(e.matches)});window.aktTheme=function(){var d=document.documentElement.getAttribute('data-theme')!=='dark';set(d);try{localStorage.setItem('aktTheme',d?'dark':'light')}catch(e){}}})();</script>
+<style>
+  :root { --ink:#0d1722; --soft:#566373; --line:#dde3ea; --bg:#f5f7f9; --teal:#0d9488; --teal2:#14b8a6; --cyan:#6fdcfb; --dark:#07121a; --dark2:#0e1d29; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:#fff; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  .wrap { max-width:1180px; margin:0 auto; padding:0 28px; }
+  h1,h2,h3 { letter-spacing:-.015em; margin:0; }
+  .kicker { font-size:13px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--teal); }
+  .lead { font-size:18px; line-height:1.6; color:var(--soft); }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border-radius:10px; font-weight:600; font-size:15px; text-decoration:none; border:1px solid transparent; cursor:pointer; }
+  .btn.pri { background:var(--teal); color:#fff; } .btn.pri:hover { background:#0b8077; }
+  .btn.sec { border-color:#c9d2dc; background:rgba(255,255,255,.7); } .btn.sec:hover { background:#fff; }
+  .btn.ghost { border-color:#2b4152; color:#dce8f0; } .btn.ghost:hover { background:#13263a; }
+
+  /* header */
+  header { position:fixed; inset:0 0 auto 0; z-index:20; transition: background .3s, box-shadow .3s; }
+  header.solid { background:rgba(255,255,255,.97); box-shadow:0 1px 0 var(--line); }
+  header .wrap { display:flex; align-items:center; height:64px; gap:28px; }
+  .brand { display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:700; font-size:19px; }
+  .brand svg { width:34px; height:34px; } .brand b { color:var(--teal); font-weight:700; }
+  nav { display:flex; gap:18px; margin-left:auto; font-size:14.5px; }
+  nav a { text-decoration:none; color:#33404e; white-space:nowrap; } nav a:hover { color:var(--teal); }
+  header .btn { padding:8px 16px; font-size:14px; }
+  /* language switch */
+  .lang { display:flex; border:1px solid #c9d2dc; border-radius:9px; overflow:hidden; font-size:13px; font-weight:600; margin-left:4px; }
+  .lang a { padding:6px 10px; text-decoration:none; color:#55626f; } .lang a.on { background:var(--ink); color:#fff; }
+  @media (max-width:1240px){ nav { display:none; } .lang { margin-left:auto; } }
+  @media (max-width:560px){ header .wrap { gap:10px; padding:0 14px; } .lang a { padding:6px 8px; } header .btn { padding:7px 11px; font-size:13px; } .brand { font-size:17px; } .brand svg { width:30px; height:30px; } }
+
+  section.s { padding:110px 0; }
+  /* THEME-BEGIN (also copied into web.html by mkweb.py) */
+  /* theme switch button (next to EN | HU) */
+  .thm { width:34px; height:32px; border-radius:9px; border:1px solid #c9d2dc; background:transparent; color:#55626f; cursor:pointer; font-size:16px; line-height:1; display:grid; place-items:center; padding:0; }
+  .lang + .thm { margin-left:-18px; } @media (max-width:560px){ .lang + .thm { margin-left:0; } }
+  .thm:hover { color:var(--teal); } .thm::before { content:'☾'; } html[data-theme=dark] .thm::before { content:'☀'; }
+
+  /* ===== dark mode (html[data-theme=dark], set in the head from the saved choice or the system setting) ===== */
+  html[data-theme=dark] { color-scheme:dark; --ink:#e6edf3; --soft:#9aa8b6; --line:#233140; --bg:#0f1a24; }
+  html[data-theme=dark] body { background:#0b141c; }
+  html[data-theme=dark] header.solid { background:rgba(11,20,28,.96); }
+  html[data-theme=dark] nav a { color:#c4d0db; }
+  html[data-theme=dark] .lang, html[data-theme=dark] .thm { border-color:#34485a; } html[data-theme=dark] .lang a, html[data-theme=dark] .thm { color:#9aa8b6; }
+  html[data-theme=dark] .lang a.on { background:#e6edf3; color:#0b141c; }
+  html[data-theme=dark] .btn.sec { border-color:#34485a; background:rgba(20,32,44,.7); color:var(--ink); } html[data-theme=dark] .btn.sec:hover { background:#1a2b3a; }
+  html[data-theme=dark] #story { background: radial-gradient(ellipse at 62% 45%, #1d2a36 0%, #121d27 55%, #0b141c 100%); }
+  html[data-theme=dark] .sticky::after { background: linear-gradient(90deg, rgba(11,20,28,.94) 0%, rgba(11,20,28,.72) 30%, rgba(11,20,28,0) 48%); }
+  html[data-theme=dark] .card p { color:#b6c3cf; } html[data-theme=dark] .stats { border-top-color:#2a3a4a; } html[data-theme=dark] .dots i { background:#3d4d5d; }
+  html[data-theme=dark] .lbl span { background:#e6edf3; color:#0b141c; } html[data-theme=dark] .lbl span::after { background:#e6edf3; }
+  @media (max-width:900px){ html[data-theme=dark] .card, html[data-theme=dark] .card.hero { background:rgba(15,26,36,.95); box-shadow:0 10px 30px rgba(0,0,0,.4); } }
+  html[data-theme=dark] .feat, html[data-theme=dark] .step, html[data-theme=dark] .cl-pic, html[data-theme=dark] .cl-own { background:#111d27; }
+  html[data-theme=dark] .feat:hover { box-shadow:0 14px 36px rgba(0,0,0,.35); }
+  html[data-theme=dark] .dark, html[data-theme=dark] footer { background:#060d13; }
+  html[data-theme=dark] .way i { background:#12302d; }
+  html[data-theme=dark] .tags span { color:#c4d0db; }
+  html[data-theme=dark] .xpic img, html[data-theme=dark] .xsplit img { background: radial-gradient(ellipse at 62% 45%, #1d2a36 0%, #121d27 55%, #0b141c 100%); }
+  html[data-theme=dark] .xwarn { background:#3a1717; color:#f3c0c0; } html[data-theme=dark] .xwarn b { color:#ff8f8f; }
+  html[data-theme=dark] .sysfr { background:#0f1a24; }
+  html[data-theme=dark] .phone { box-shadow:0 30px 70px rgba(0,0,0,.5), inset 0 0 0 2px #2a3644; }
+  /* setup steps */
+  html[data-theme=dark] .step .mini svg rect[fill="#fff"] { fill:#15222e; } html[data-theme=dark] .step .mini svg [stroke="#c9d2dc"] { stroke:#34485a; }
+  html[data-theme=dark] .step .mini svg [stroke="#9aa6b3"] { stroke:#6b7b8b; } html[data-theme=dark] .step .mini svg rect[fill="#e6ebf0"] { fill:#243241; }
+  html[data-theme=dark] .step .mini svg circle[fill="#fff3c4"] { fill:#4a3c14; }
+  html[data-theme=dark] .scrn, html[data-theme=dark] .flow .nd, html[data-theme=dark] .tpl span { background:#15222e; border-color:#2a3a4a; box-shadow:none; }
+  html[data-theme=dark] .scrn .h { color:#c4d0db; border-bottom-color:#243241; } html[data-theme=dark] .scrn .r { color:#c4d0db; border-bottom-color:#1e2c38; }
+  html[data-theme=dark] .scrn .r.sel, html[data-theme=dark] .scrn .ok { background:#12302d; color:#5eead4; } html[data-theme=dark] .scrn .lrn { background:#3a2a10; color:#f6c26b; }
+  html[data-theme=dark] .tpl span { color:#c4d0db; }
+  /* remote access */
+  html[data-theme=dark] .cloud { background:linear-gradient(180deg, #0e1821, #0b141c); }
+  html[data-theme=dark] .cl-pic { box-shadow:0 20px 50px rgba(0,0,0,.35); }
+  html[data-theme=dark] .cl-pic svg path[fill="#f5f8fa"] { fill:#15222e; stroke:#34485a; } html[data-theme=dark] .cl-pic svg rect[fill="#fff"] { fill:#1b2836; }
+  html[data-theme=dark] .cl-pic svg text[fill="#0d1722"] { fill:#e6edf3; } html[data-theme=dark] .cl-pic svg [fill="#33404e"] { fill:#c4d0db; }
+  html[data-theme=dark] .cl-pic svg text[fill="#0b6e66"] { fill:#5eead4; } html[data-theme=dark] .cl-pic svg rect[stroke="#9aa6b3"] { stroke:#4b5b6b; }
+  html[data-theme=dark] #clg stop:first-child { stop-color:#12302d; } html[data-theme=dark] #clg stop:last-child { stop-color:#0f3d39; }
+  html[data-theme=dark] .cl-pic svg text[fill="#0b6e66"][font-weight="700"] { fill:#5eead4; }
+  html[data-theme=dark] .cl-pic svg g > rect[fill="#0d1722"] { fill:#e6edf3; } html[data-theme=dark] .cl-pic svg g > rect[fill="#0d1722"] + text { fill:#0b141c; }
+  html[data-theme=dark] .badge { background:#12302d; color:#5eead4; } html[data-theme=dark] .cl-own { color:#b6c3cf; }
+  html[data-theme=dark] .wtabs button { background:#111d27; border-color:#2a3a4a; color:#c4d0db; } html[data-theme=dark] .wtabs button.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+  html[data-theme=dark] .wpic { background:#111d27; } html[data-theme=dark] .wtx li { color:#b6c3cf; }
+  html[data-theme=dark] .wpic .bx { fill:#15222e; stroke:#4b5b6b; } html[data-theme=dark] .wpic .tx { fill:#e6edf3; } html[data-theme=dark] .wpic .ts { fill:#9aa8b6; } html[data-theme=dark] .wpic .pl { fill:#c4d0db; }
+  html[data-theme=dark] .wpic .w0 { stroke:#c4d0db; } html[data-theme=dark] .wpic .wl { stroke:#c08552; } html[data-theme=dark] .wpic .tl { fill:#c08552; }
+  html[data-theme=dark] .wpic .wn { stroke:#4a8ae6; } html[data-theme=dark] .wpic .tn { fill:#4a8ae6; }
+  html[data-theme=dark] .wpic .sym circle { fill:#15222e; stroke:#c4d0db; } html[data-theme=dark] .wpic .sym path { stroke:#c4d0db; }
+  html[data-theme=dark] .wpic .lamp { fill:#4a3c14; } html[data-theme=dark] .wpic .mot { fill:#1b2836; stroke:#c4d0db; } html[data-theme=dark] .wpic .strip { fill:#1b2836; stroke:#4b5b6b; }
+  html[data-theme=dark] .faqs { background:#0e1821; } html[data-theme=dark] .wload { background:#0e1821; } html[data-theme=dark] .wload h3 span { background:#3a2a10; color:#f6c26b; } html[data-theme=dark] .wpic .sym3 { fill:#1b2836; stroke:#4b5b6b; } html[data-theme=dark] .wpic .sym4 { fill:#15222e; stroke:#c4d0db; }
+  html[data-theme=dark] .inside { background:#0e1821; } html[data-theme=dark] .in-pic, html[data-theme=dark] .in-steps > div { background:#111d27; }
+  html[data-theme=dark] .in-card rect { fill:#15222e; stroke:#2a3a4a; } html[data-theme=dark] .in-t { fill:#e6edf3; } html[data-theme=dark] .in-s { fill:#9aa8b6; }
+  html[data-theme=dark] .in-li text { fill:#c4d0db; } html[data-theme=dark] .in-line { stroke:#34485a; } html[data-theme=dark] .in-chip { fill:#e6edf3; } html[data-theme=dark] .in-chip.l { fill:#0d9488; }  html[data-theme=dark] .otaw { box-shadow:0 30px 60px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06); } html[data-theme=dark] .otaw::before { background-color:#1b2836; }
+
+  header { background:rgba(255,255,255,.97); box-shadow:0 1px 0 var(--line); }
+  nav a.on { color:var(--teal); font-weight:600; }
+
+  /* hero */
+  .hero { padding:128px 0 40px; background: radial-gradient(ellipse at 70% 30%, #eef2f5 0%, #dfe5ea 60%, #cfd7df 100%); overflow:hidden; }
+  .hero .wrap { display:grid; grid-template-columns: .9fr 1.1fr; gap:48px; align-items:center; }
+  .hero h1 { font-size:clamp(34px, 4.2vw, 54px); line-height:1.06; margin:14px 0 18px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:26px; }
+  .chips span { font-size:13.5px; padding:7px 12px; border-radius:999px; background:rgba(255,255,255,.75); border:1px solid #cfd8e1; color:#33404e; }
+  .chips span::before { content:'✓ '; color:var(--teal); font-weight:700; }
+  .devs { position:relative; padding:0 0 40px 0; }
+  .devs .phonef { position:absolute; right:-14px; bottom:0; width:24%; }
+
+  /* frames */
+  .win { border-radius:12px; background:#fff; box-shadow: 0 30px 60px -20px rgba(13,23,34,.35), 0 0 0 1px rgba(13,23,34,.08); overflow:hidden; }
+  .win::before { content:''; display:block; height:22px; background:#e9edf1 radial-gradient(circle at 14px 11px, #f26d5b 4px, transparent 4.5px), radial-gradient(circle at 28px 11px, #f5b940 4px, transparent 4.5px), radial-gradient(circle at 42px 11px, #4cc36a 4px, transparent 4.5px); background-repeat:no-repeat; }
+  .win img, .phonef img { display:block; width:100%; height:auto; cursor:zoom-in; }
+  .phonef { border-radius:28px; padding:7px; background:#0d1722; box-shadow: 0 30px 50px -18px rgba(13,23,34,.5); }
+  .phonef img { border-radius:22px; }
+
+  /* sections */
+  .shead { max-width:720px; margin-bottom:54px; } .shead h2 { font-size:clamp(28px, 3vw, 40px); margin:10px 0 14px; }
+  .alt { background:var(--bg); }
+  .row { display:grid; grid-template-columns: 1.25fr .75fr; gap:56px; align-items:center; margin-top:80px; }
+  .row:first-of-type { margin-top:0; }
+  .row.flip { grid-template-columns: .75fr 1.25fr; } .row.flip > .pic { order:2; }
+  .row.ph { grid-template-columns: .55fr 1fr; } .row.ph .pic { max-width:330px; justify-self:center; width:100%; }
+  .row h3 { font-size:26px; margin:8px 0 12px; } .row p { color:#3e4a58; font-size:16.5px; line-height:1.65; margin:0 0 12px; }
+  .row ul { margin:14px 0 0; padding:0; list-style:none; } .row li { padding:6px 0 6px 26px; position:relative; color:#33404e; font-size:15.5px; line-height:1.5; }
+  .row li::before { content:''; position:absolute; left:2px; top:13px; width:12px; height:7px; border-left:2px solid var(--teal); border-bottom:2px solid var(--teal); transform:rotate(-45deg); }
+  .tag { font-size:12.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--soft); }
+  .stack { position:relative; padding-bottom:24%; } .stack .win:first-child { width:86%; }
+  .stack .win + .win { position:absolute; right:0; bottom:0; width:56%; }
+  .grid3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:28px; }
+  .tile .win img { aspect-ratio:16/10; object-fit:cover; object-position:top left; }
+  .tile h4 { font-size:18px; margin:18px 0 6px; } .tile p { color:var(--soft); font-size:15px; line-height:1.55; margin:0; }
+  .also { margin-top:70px; display:grid; grid-template-columns:repeat(4, 1fr); gap:26px 28px; padding-top:40px; border-top:1px solid var(--line); }
+  .also b { font-size:15.5px; } .also p { margin:5px 0 0; color:var(--soft); font-size:14.5px; line-height:1.55; }
+  .also svg { width:24px; height:24px; stroke:var(--teal); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; display:block; margin-bottom:8px; }
+  .demo-note { font-size:13px; color:var(--soft); margin-top:18px; }
+  .cta { text-align:center; padding:96px 0; background:var(--dark); color:#dce8f0; }
+  .cta h2 { font-size:clamp(28px, 3vw, 40px); color:#fff; margin-bottom:14px; } .cta p { color:#9fb0c0; font-size:17px; margin:0 0 28px; }
+  .cta .btns { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+
+  /* zoom */
+  #zoom { position:fixed; inset:0; z-index:50; background:rgba(7,18,26,.9); display:none; align-items:center; justify-content:center; padding:3vh 3vw; cursor:zoom-out; }
+  #zoom.on { display:flex; } #zoom img { max-width:100%; max-height:100%; border-radius:10px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+
+  @media (max-width:980px){
+    .hero .wrap, .row, .row.flip, .row.ph { grid-template-columns:1fr; gap:30px; } .row.flip > .pic { order:0; }
+    .hero { padding-top:96px; } .grid3 { grid-template-columns:1fr; } .also { grid-template-columns:1fr 1fr; }
+    section.s { padding:72px 0; } .row { margin-top:64px; }
+  }
+  @media (max-width:560px){ .also { grid-template-columns:1fr; } .devs .phonef { width:30%; right:-6px; } }
+  footer { background:var(--dark); color:#9fb0c0; padding:60px 0 34px; font-size:14px; }
+  footer .wrap { display:grid; grid-template-columns:2fr 1fr 1fr; gap:40px; }
+  footer .brand { color:#fff; } footer h5 { color:#fff; font-size:14px; margin:0 0 12px; }
+  footer a { display:block; text-decoration:none; padding:4px 0; } footer a:hover { color:#fff; }
+  footer .copy { grid-column:1/-1; border-top:1px solid #1b2d3b; padding-top:24px; margin-top:20px; font-size:13px; }
+  @media (max-width:700px){ footer .wrap { grid-template-columns:1fr 1fr; } footer .wrap > div:first-child { grid-column:1/-1; } }
+
+  /* dark mode of this page (the shared part comes from site_tpl.html) */
+  html[data-theme=dark] header { background:rgba(11,20,28,.96); box-shadow:0 1px 0 var(--line); }
+  html[data-theme=dark] .hero { background: radial-gradient(ellipse at 70% 30%, #1d2a36 0%, #121d27 60%, #0b141c 100%); }
+  html[data-theme=dark] .hero .chips span { background:rgba(20,32,44,.75); border-color:#2a3a4a; color:#c4d0db; }
+  html[data-theme=dark] .win { background:#111d27; box-shadow: 0 30px 60px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06); }
+  html[data-theme=dark] .win::before { background-color:#1b2836; }
+  html[data-theme=dark] .row p { color:#b6c3cf; } html[data-theme=dark] .row li { color:#c4d0db; }
+  html[data-theme=dark] .phonef { background:#000; } html[data-theme=dark] .cta { background:#060d13; }
+</style>
+</head>
+<body>
+<header id="hdr"><div class="wrap">
+  <a class="brand" href="hu.html">﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<radialGradient id="lbg" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#0b1a26"/><stop offset="1" stop-color="#03070c"/></radialGradient>
+<filter id="lglow" x="-20%" y="-20%" width="140%" height="140%">
+<feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b1"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b2"/>
+<feMerge><feMergeNode in="b1"/><feMergeNode in="b2"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs>
+<rect x="30" y="30" width="452" height="452" rx="70" fill="url(#lbg)"/>
+<g filter="url(#lglow)" fill="none" stroke="#6fdcfb" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+<rect x="30" y="30" width="452" height="452" rx="70" stroke-width="8"/>
+<path d="M237,104 A30,30 0 0 1 281,104 M222,90 A50,50 0 0 1 296,90 M207,76 A70,70 0 0 1 311,76"/>
+
+<path d="M100,234 L259,137 L422,234 M338,186 V142 H363 V200"/>
+<path d="M168,328 L174,226 L218,258 Q259,244 300,258 L344,226 L350,328"/>
+<path d="M172,384 Q259,452 346,384"/>
+<path d="M190,332 Q209,306 228,332 M290,332 Q309,306 328,332"/>
+<path d="M248,350 H270 L259,362 Z" fill="#6fdcfb"/>
+<path d="M259,362 V368 M243,368 Q251,380 259,368 Q267,380 275,368"/>
+<path d="M176,302 L92,290 M176,322 L94,326 M178,342 L118,374 M342,302 L426,290 M342,322 L424,326 M340,342 L400,374"/>
+<circle cx="80" cy="289" r="12"/><circle cx="82" cy="327" r="12"/><circle cx="108" cy="380" r="12"/>
+<circle cx="438" cy="289" r="12"/><circle cx="436" cy="327" r="12"/><circle cx="410" cy="380" r="12"/>
+</g>
+</svg>
+
+<span>Akt<b>IO</b>me</span></a>
+  <nav><a href="hu.html">Áttekintés</a><a href="#use">Mindennapok</a><a href="#energy">Energia</a><a href="#service">Szerviz</a></nav>
+  <div class="lang"><a href="web.html" hreflang="en" data-l="en" onclick="try{localStorage.setItem('aktLang',this.dataset.l)}catch(e){}">EN</a><a class="on" href="web_hu.html" hreflang="hu" data-l="hu" onclick="try{localStorage.setItem('aktLang',this.dataset.l)}catch(e){}">HU</a></div><button class="thm" type="button" onclick="aktTheme()" title="Világos / sötét mód" aria-label="Világos / sötét mód"></button>
+  <a class="btn pri" href="hu.html#contact">Kapcsolat</a>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div>
+    <div class="kicker">Webes felület</div>
+    <h1>Az egész ház a böngésződben.</h1>
+    <p class="lead">A vezérlő saját weboldalakat szolgál ki. Megnyithatod telefonon, a falra szerelt tableten vagy számítógépen. Minden a szekrényben lévő modulon fut, így semmit nem kell telepíteni, és felhőfiók sem kell.</p>
+    <div class="chips"><span>Bármilyen böngésző</span><span>Telefon, tablet, PC</span><span>Internet nélkül is működik</span><span>Világos és sötét mód</span><span>Választható jelszó</span></div>
+  </div>
+  <div class="devs">
+    <div class="win"><img src="r_web/control.webp" width="2160" height="1500" alt="Vezérlőoldal szintekkel, helyiségekkel és jelenetekkel" fetchpriority="high"></div>
+    <div class="phonef"><img src="r_web/control_phone.webp" width="1170" height="2532" alt="Vezérlőoldal telefonon"></div>
+  </div>
+</div></section>
+
+<section class="s" id="use"><div class="wrap">
+  <div class="shead"><div class="kicker">Mindennapok</div><h2>Egy oldal minden lámpához, redőnyhöz és radiátorhoz</h2>
+    <p class="lead">A vezérlőoldal úgy épül fel, ahogy élsz: szintek és helyiségek szerint, felül a jelenetekkel. Ezt az oldalt használja a család minden nap.</p></div>
+
+  <div class="row">
+    <div class="pic win"><img src="r_web/control_up.webp" width="2160" height="1500" alt="Vezérlőoldal, az emelet a helyiségeivel" loading="lazy"></div>
+    <div><span class="tag">Vezérlés</span><h3>Helyiségek, szintek és jelenetek</h3>
+      <p>Kiválasztod a szintet, aztán a helyiséget. Minden eszköz mutatja, mit csinál éppen, és egy érintéssel kapcsolható.</p>
+      <ul><li>Lámpák fényerővel, színnel, meleg vagy hideg fehérrel</li><li>Redőnyök fel, stop, le, akár az egész szintre egyszerre</li>
+        <li>Jelenetek, például „Film” vagy „Jó éjszakát”, egy érintéssel</li><li>Figyelmeztetések felül, például nyitott ablak fűtés közben</li>
+        <li>Egy családtag telefonján csak néhány helyiség látszik</li></ul></div>
+  </div>
+
+  <div class="row flip">
+    <div class="pic win"><img src="r_web/control_th.webp" width="2160" height="1440" alt="Termosztát részletei hőmérsékletgörbével" loading="lazy"></div>
+    <div><span class="tag">Fűtés</span><h3>Termosztátok, amelyek megmutatják, mit csinálnak</h3>
+      <p>A termosztát részletes nézete mutatja az elmúlt órák szobahőmérsékletét, a beállított értéket és azt, mikor fűtött.</p>
+      <ul><li>Komfort, Eco és Ki, alapjel 0,5 fokos lépésekben</li><li>Megtanulja, milyen lassú a padlófűtés, és időben kapcsol</li>
+        <li>Szünetel, amíg nyitva van egy ablak</li></ul></div>
+  </div>
+
+  <div class="row ph">
+    <div class="pic phonef"><img src="r_web/control_light.webp" width="1170" height="2532" alt="Lámpa részletei telefonon, kikapcsolási időzítővel" loading="lazy"></div>
+    <div><span class="tag">Telefonon</span><h3>Telefonra is készült</h3>
+      <p>Minden eszköznek van részletes nézete: fényerő, szín, fehér árnyalat, az időzítése és az elmúlt napok előzményei.</p>
+      <ul><li>„Kikapcsolás 15 perc, 30 perc, 1 óra vagy 2 óra múlva”</li><li>Kedvencek felül</li><li>A mai menetrend: mi kapcsol be és ki ma</li>
+        <li>Előzmények: mikor és mi kapcsolta (gomb, időzítés, web, jelenet)</li></ul></div>
+  </div>
+
+  <div class="row flip">
+    <div class="pic win"><img src="r_web/control_wall.webp" width="1920" height="1200" alt="Fali kijelző mód" loading="lazy"></div>
+    <div><span class="tag">Fali kijelző</span><h3>Tablet a falon</h3>
+      <p>Fali kijelző módban eltűnnek a menük, és nagy óra meg dátum látszik. Egy olcsó tablet az ajtó mellett az egész ház vezérlőpanelje lesz.</p></div>
+  </div>
+</div></section>
+
+<section class="s alt" id="energy"><div class="wrap">
+  <div class="shead"><div class="kicker">Energia és megfigyelés</div><h2>Lásd, hová megy az energia</h2>
+    <p class="lead">A vezérlő percenként rögzíti a napelem, a fogyasztás, a hálózat és az akkumulátor adatait az SD-kártyáján. Az előzmények nálad maradnak, nem egy felhőben.</p></div>
+
+  <div class="row">
+    <div class="pic stack"><div class="win"><img src="r_web/energy_day.webp" width="2160" height="1350" alt="Energia, napi nézet" loading="lazy"></div>
+      <div class="win"><img src="r_web/energy_month.webp" width="2160" height="1350" alt="Energia, havi nézet" loading="lazy"></div></div>
+    <div><span class="tag">Energia</span><h3>Nap, hónap, év</h3>
+      <p>Termelt, fogyasztott, vásárolt és eladott energia, akkumulátor töltés és merítés, önellátási arány. Kiválaszthatod a grafikonokat, és mindent letölthetsz CSV-ben.</p>
+      <ul><li>Percenként, 31 napig</li><li>Napi összesítés 13 hónapig, havi 10 évig</li><li>RS-485-ös inverterekkel és az inverter saját Wi-Fi adatgyűjtőjével is működik</li></ul></div>
+  </div>
+
+  <div class="row flip">
+    <div class="pic win"><img src="r_web/inverter.webp" width="2160" height="1440" alt="Inverter élő adatai és beállításai" loading="lazy"></div>
+    <div><span class="tag">Inverter</span><h3>Az invertered, élőben</h3>
+      <p>Napelem-ágak, akkumulátor, hálózat és kimenet egy képernyőn, a hiba- és figyelmeztető kódok érthető szövegként. Az inverter beállításai kiolvashatók, és ha engedélyezed, módosíthatók is.</p></div>
+  </div>
+
+  <div class="row">
+    <div class="pic win"><img src="r_web/temp_month.webp" width="2160" height="1290" alt="Hőmérséklet-előzmények" loading="lazy"></div>
+    <div><span class="tag">Hőmérsékletek</span><h3>Hőmérséklet-előzmények</h3>
+      <p>Minden DS18B20 hőmérő adatai az SD-kártyára kerülnek. Összehasonlíthatod a helyiségeket, megnézhetsz egy napot, vagy az év minden napjának legkisebb, átlagos és legnagyobb értékét.</p></div>
+  </div>
+
+  <div class="row flip">
+    <div class="pic win"><img src="r_web/irrigation.webp" width="2160" height="1350" alt="Öntözés oldal" loading="lazy"></div>
+    <div><span class="tag">Öntözés</span><h3>Öntözés, amely figyeli az időjárást</h3>
+      <p>Zónák, programok és szivattyú vagy főszelep. Az öntözési idő a tegnapi párolgáshoz és esőhöz igazodik, és ha eső jön, a program kimarad.</p>
+      <ul><li>Indítási idők, napkeltéhez vagy napnyugtához is</li><li>Egy zóna kézi indítása pár percre</li><li>Esőérzékelő bemenet</li></ul></div>
+  </div>
+</div></section>
+
+<section class="s" id="service"><div class="wrap">
+  <div class="shead"><div class="kicker">Szervizeszközök</div><h2>Ha valami nem stimmel, látod, miért</h2>
+    <p class="lead">A szerelőnek és a kíváncsi tulajdonosnak: mi történt, mikor, és hogy van maga a vezérlő.</p></div>
+  <div class="grid3">
+    <div class="tile"><div class="win"><img src="r_web/errors.webp" width="2160" height="1140" alt="Hibák oldal" loading="lazy"></div>
+      <h4>Hibák</h4><p>Aktív hibák és figyelmeztetések érthető szöveggel, első és utolsó időponttal, naplóval. Ha valami figyelmet kér, a menü pirosra vált.</p></div>
+    <div class="tile"><div class="win"><img src="r_web/events.webp" width="2160" height="1350" alt="Események oldal" loading="lazy"></div>
+      <h4>Események</h4><p>Minden kapcsolás az okával: fali gomb, időzítés, szabály, jelenet, web vagy MQTT. 30 napig az SD-kártyán, eszköz vagy fajta szerint szűrhető.</p></div>
+    <div class="tile"><div class="win"><img src="r_web/health.webp" width="2160" height="1500" alt="A vezérlő állapota" loading="lazy"></div>
+      <h4>A vezérlő állapota</h4><p>Chiphőmérséklet, tápfeszültség, földbiztosíték, buszok, SD-kártya és minden számláló, a változások nézés közben kiemelve.</p></div>
+  </div>
+  <div class="also">
+    <div><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><b>Frissítés a böngészőben</b><p>Mindkét processzor új firmware-e erről az oldalról tölthető fel.</p></div>
+    <div><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/></svg><b>Beállításszerkesztő</b><p>Mentés előtt a vezérlő ellenőrzi. A korábbi változatok visszaállíthatók.</p></div>
+    <div><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg><b>Home Assistant</b><p>Az eszközök az MQTT felismeréssel maguktól megjelennek.</p></div>
+    <div><svg viewBox="0 0 24 24"><rect x="3" y="7" width="7" height="10" rx="1"/><rect x="14" y="7" width="7" height="10" rx="1"/><path d="M10 12h4"/></svg><b>Több egység</b><p>A CAN buszon lévő összes egység elérhető és beállítható egyetlen weboldalról.</p></div>
+  </div>
+  <p class="demo-note">Képernyőképek a valódi weboldalakról, bemutató adatokkal.</p>
+</div></section>
+
+<section class="cta"><div class="wrap">
+  <h2>A teljes rendszer</h2>
+  <p>Hogyan működik együtt a vezérlő, az EXTIO modul és a ház eszközei.</p>
+  <div class="btns"><a class="btn pri" href="hu.html#system">A rendszer ábrája</a><a class="btn ghost" href="hu.html">Vissza az áttekintéshez</a></div>
+</div></section>
+
+<footer id="contact"><div class="wrap">
+  <div><a class="brand" href="hu.html">﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<radialGradient id="lbg" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#0b1a26"/><stop offset="1" stop-color="#03070c"/></radialGradient>
+<filter id="lglow" x="-20%" y="-20%" width="140%" height="140%">
+<feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b1"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b2"/>
+<feMerge><feMergeNode in="b1"/><feMergeNode in="b2"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs>
+<rect x="30" y="30" width="452" height="452" rx="70" fill="url(#lbg)"/>
+<g filter="url(#lglow)" fill="none" stroke="#6fdcfb" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+<rect x="30" y="30" width="452" height="452" rx="70" stroke-width="8"/>
+<path d="M237,104 A30,30 0 0 1 281,104 M222,90 A50,50 0 0 1 296,90 M207,76 A70,70 0 0 1 311,76"/>
+
+<path d="M100,234 L259,137 L422,234 M338,186 V142 H363 V200"/>
+<path d="M168,328 L174,226 L218,258 Q259,244 300,258 L344,226 L350,328"/>
+<path d="M172,384 Q259,452 346,384"/>
+<path d="M190,332 Q209,306 228,332 M290,332 Q309,306 328,332"/>
+<path d="M248,350 H270 L259,362 Z" fill="#6fdcfb"/>
+<path d="M259,362 V368 M243,368 Q251,380 259,368 Q267,380 275,368"/>
+<path d="M176,302 L92,290 M176,322 L94,326 M178,342 L118,374 M342,302 L426,290 M342,322 L424,326 M340,342 L400,374"/>
+<circle cx="80" cy="289" r="12"/><circle cx="82" cy="327" r="12"/><circle cx="108" cy="380" r="12"/>
+<circle cx="438" cy="289" r="12"/><circle cx="436" cy="327" r="12"/><circle cx="410" cy="380" r="12"/>
+</g>
+</svg>
+
+<span>Akt<b>IO</b>me</span></a><p style="max-width:340px;line-height:1.6">Világítás-, redőny- és fűtésvezérlő DIN-sínre.</p></div>
+  <div><h5>Termék</h5><a href="hu.html#features">Funkciók</a><a href="web_hu.html">Webes felület</a><a href="hu.html#specs">Műszaki adatok</a></div>
+  <div><h5>Támogatás</h5><a href="#">Dokumentáció</a><a href="#">Letöltések</a><a href="#">Kapcsolat</a></div>
+  <div class="copy">© 2026 AktIOme · aktiome.com</div>
+</div></footer>
+
+<div id="zoom"><img alt=""></div>
+<script>
+(function(){
+  var z=document.getElementById('zoom'), zi=z.firstChild;
+  document.addEventListener('click',function(e){ var im=e.target.closest('.win img, .phonef img'); if(!im) return; zi.src=im.src; zi.alt=im.alt; z.classList.add('on'); });
+  z.onclick=function(){ z.classList.remove('on'); };
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') z.classList.remove('on'); });
+  var secs=['use','energy','service'].map(function(i){ return document.getElementById(i); }), links=document.querySelectorAll('nav a');
+  addEventListener('scroll',function(){ var on=''; secs.forEach(function(s){ if(s.getBoundingClientRect().top<120) on=s.id; });
+    links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href')==='#'+on); }); },{passive:true});
+})();
+</script>
+</body>
+</html>

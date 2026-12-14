@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AktIOme – one controller, the whole system</title>
+<style>
+  :root { --ink:#0d1722; --soft:#566373; --line:#dde3ea; --teal:#0d9488; --can:#ea7a12; --rs:#7c5cd6; --ow:#2f9e44; --in:#2563eb; --out:#8a96a3; }
+  html,body { margin:0; background:#f3f6f8; font-family: system-ui, "Segoe UI", Roboto, sans-serif; color:var(--ink); }
+  .wrap { max-width:1600px; margin:0 auto; padding:18px; }
+  svg#sys { display:block; width:100%; height:auto; }
+  #sys text { font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
+  .t { font-size:15px; font-weight:700; fill:var(--ink); }
+  .s { font-size:12.5px; fill:var(--soft); }
+  .v { font-size:15px; font-weight:700; fill:var(--ink); font-variant-numeric: tabular-nums; }
+  .card { fill:#fff; stroke:#d6dde5; stroke-width:1; filter:url(#sh); }
+  .ic { fill:none; stroke:#33404e; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .w { fill:none; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+  .w.out { stroke:var(--out); } .w.in { stroke:var(--in); } .w.can { stroke:var(--can); stroke-width:4; }
+  .w.rs { stroke:var(--rs); stroke-width:4; } .w.ow { stroke:var(--ow); } .w.wifi { stroke:var(--teal); stroke-dasharray:2 9; stroke-width:3.5; }
+  .pk { r:6; } .pk.out { fill:#f5b100; } .pk.in { fill:var(--in); } .pk.can { fill:var(--can); } .pk.rs { fill:var(--rs); } .pk.ow { fill:var(--ow); } .pk.wifi { fill:var(--teal); }
+  .pill { fill:var(--ink); } .pill-t { font-size:12.5px; font-weight:700; fill:#fff; letter-spacing:.06em; }
+  .tag { font-size:11px; font-weight:700; letter-spacing:.06em; }
+  .btn-cap { transition: transform .12s; transform-box: fill-box; transform-origin:center; }
+  .btn-cap.dn { transform: scale(.86); }
+  html.emb,html.emb body { background:transparent; overflow:hidden; } html.emb .wrap { padding:0; max-width:none; }
+  /* dark mode: same choice as the product pages (localStorage aktTheme, else the system setting); --ink stays dark (pills) */
+  html[data-theme=dark] { color-scheme:dark; } html[data-theme=dark] body { background:#0b141c; }
+  html[data-theme=dark] .card { fill:#15222e; stroke:#2a3a4a; filter:none; }
+  html[data-theme=dark] .t, html[data-theme=dark] .v { fill:#e6edf3; } html[data-theme=dark] .s { fill:#9aa8b6; }
+  html[data-theme=dark] #dots circle { fill:#1b2733; }
+  html[data-theme=dark] .ic, html[data-theme=dark] #sys [stroke="#33404e"] { stroke:#c4d0db; }
+  html[data-theme=dark] #sys [fill="#33404e"] { fill:#c4d0db; }
+  html[data-theme=dark] #sys [fill="#fff6e8"] { fill:#3a2a10; } html[data-theme=dark] #sys [fill="#ffe2b8"] { fill:#4a3410; }
+  html[data-theme=dark] #sys [stroke="#f0c98a"] { stroke:#7a5a20; }
+  html[data-theme=dark] #sys [fill="#e8f3fb"] { fill:#12283a; } html[data-theme=dark] #sys [fill="#cfe6f5"] { fill:#173450; }
+  html[data-theme=dark] #sys [fill="#e6f4f2"] { fill:#12302d; }
+  html[data-theme=dark] #sys [fill="#f7f8fa"], html[data-theme=dark] #sys [fill="#f4f7fa"], html[data-theme=dark] #sys [fill="#fafaf8"], html[data-theme=dark] #sys [fill="#fff"] { fill:#1b2836; }
+  html[data-theme=dark] #sys [stroke="#edf1f5"], html[data-theme=dark] #sys [stroke="#e3e8ee"], html[data-theme=dark] #sys [stroke="#d6dde5"] { stroke:#2a3a4a; }
+</style>
+<script>(function(){function cur(){var t;try{t=localStorage.getItem('aktTheme')}catch(e){}return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function set(){document.documentElement.setAttribute('data-theme',cur()?'dark':'light')}set();
+addEventListener('storage',function(e){if(e.key==='aktTheme')set()});var m=matchMedia('(prefers-color-scheme: dark)');m.addEventListener&&m.addEventListener('change',set);})();</script>
+<script>if(/[?&]embed\b/.test(location.search))document.documentElement.className='emb';</script>
+<script>
+/* Hungarian texts (?lang=hu): every text the diagram writes goes through textContent, so the setter translates it.
+   Exact texts from HU, changing texts by the rules in HUR; decimal point -> comma. ?lang=hu&dbg lists what is left in window.__miss. */
+(function () {
+  if (!/[?&]lang=hu\b/.test(location.search)) return;
+  document.documentElement.lang = 'hu';
+  const HU = {
+    '24 V inputs': '24 V-os bemenetek', 'AUTO · SUNSET 16:42': 'AUTO · ALKONY 16:42', 'B  Wi-Fi datalogger': 'B  Wi-Fi adatgyűjtő',
+    'Button': 'Gomb', 'CAN bus': 'CAN busz', 'Ceiling lamp': 'Mennyezeti lámpa', 'CLOSED': 'ZÁRVA', 'Connections': 'Kapcsolatok',
+    'dimmable · PWM 1': 'fényerő · PWM 1', 'done today': 'ma kész', 'Drip line': 'Csepegtető', 'Energy meter': 'Fogyasztásmérő',
+    'EXTIO relay': 'EXTIO relé', 'EXTIO relays': 'EXTIO relék', 'Floor heating': 'Padlófűtés', 'Flower bed': 'Virágágyás',
+    'from the grid': 'a hálózatból', 'to the grid': 'a hálózatba', 'garage · up to 8 units': 'garázs · legfeljebb 8 egység',
+    'Garden light': 'Kerti lámpa', 'HEATING': 'FŰT', 'IDLE': 'NEM FŰT', 'heating paused': 'a fűtés szünetel', 'heating resumes': 'a fűtés folytatódik',
+    'Hot water': 'Melegvíz', 'Irrigation': 'Öntözés', 'Lawn': 'Gyep', 'LED strip': 'LED-szalag', 'Living room': 'Nappali',
+    'OPEN · heating paused': 'NYITVA · fűtés szünetel', 'Outside': 'Kint', 'Pendant lamp': 'Függőlámpa', 'Phone app · MQTT': 'Telefonos app · MQTT',
+    'Relay / PWM outputs': 'Relé / PWM kimenetek', 'Relay R1': 'R1 relé', 'Relays R2 ▲ / R3 ▼': 'R2 ▲ / R3 ▼ relé', 'RGB strip': 'RGB-szalag',
+    'Roller shutter': 'Redőny', 'Shutter 2': '2. redőny', 'Solar diverter': 'Napelemes többlet', 'spare solar · EXTIO PWM': 'napelem-többlet · EXTIO PWM',
+    'SUNSET · CLOSING ▼': 'ALKONY · LEHÚZ ▼', 'Tunable white': 'Hangolható fehér', 'UNIT 0 · CONTROLLER': '0. EGYSÉG · VEZÉRLŐ',
+    'Unit 1 · Controller': '1. egység · vezérlő', 'waiting': 'vár', 'Wall push buttons': 'Fali nyomógombok', 'warm ↔ cold · PWM 5–6': 'meleg ↔ hideg · PWM 5–6',
+    'Water meter': 'Vízóra', 'Watering started': 'Elindult az öntözés', 'Wi-Fi network': 'Wi-Fi hálózat', 'Window closed': 'Ablak zárva',
+    'inputs I1–I3': 'I1–I3 bemenetek', 'notifications · control away': 'értesítések · távvezérlés', 'Unit 1 · I1': '1. egység · I1', 'Unit 1 · R1': '1. egység · R1',
+    'Lamp': 'Lámpa', 'CAN BUS': 'CAN BUSZ', '24 V INPUTS': '24 V-OS BEMENETEK', 'EXTIO relays · 3 zones': 'EXTIO relék · 3 zóna', 'forecast via Wi-Fi': 'előrejelzés Wi-Fi-n',
+    'Living room · EXTIO input': 'Nappali · EXTIO bemenet',
+    'Window contact': 'Ablakérzékelő', 'Window open': 'Ablak nyitva', 'WINDOW OPEN': 'ABLAK NYITVA', 'Inverter': 'Inverter', 'idle': 'áll',
+  };
+  const HUR = [
+    [/^Relay R4 · set (.*)$/, 'R4 relé · cél $1'], [/^watering · (\S+) left$/, 'öntöz · még $1'], [/^next (\S+) · (.*)$/, 'következő $1 · $2'],
+    [/^idle · today (.*)$/, 'áll · ma $1'], [/^(.*) · today (.*)$/, '$1 · ma $2'], [/^Weather (.*)$/, 'Időjárás $1'], [/^Lawn · weather (.*)$/, 'Gyep · időjárás $1'],
+    [/^Boiler (.*)$/, 'Bojler $1'], [/^Solar (.*)$/, 'Napelem $1'], [/^charging (.*)$/, 'tölt $1'], [/^discharging (.*)$/, 'merít $1'],
+    [/^dimmable · (.*)$/, 'fényerő · $1'], [/^pulse input · (.*)$/, 'impulzusbemenet · $1'],
+  ];
+  const keep = s => !/[A-Za-z]{2,}/.test(s) || /^(Wi-Fi|MQTT|EXTIO 1|Home Assistant|DS18B20|1-Wire · DS18B20|1-WIRE|RS-485 · MODBUS|A {2}RS-485 Modbus|16S LiFePO4|JK BMS \d+|PWM [\d–]+.*|CAN|Inverter|web · app · MQTT · HA|Modbus RS-485|RS-485 · Modbus|[\d.,]+ kW)$/.test(s);
+  const miss = window.__miss = new Set(), dbg = /[?&]dbg\b/.test(location.search);
+  function tr(s) {
+    let r = HU[s];
+    if (r === undefined) { for (const [re, to] of HUR) if (re.test(s)) { r = s.replace(re, to); break; } }
+    if (r === undefined) { r = s; if (dbg && !keep(s)) miss.add(s); }
+    return r.replace(/(\d)\.(\d)/g, '$1,$2');
+  }
+  const d = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+  Object.defineProperty(Node.prototype, 'textContent', { configurable: true, get: d.get,
+    set(v) { d.set.call(this, this instanceof SVGElement ? tr(String(v)) : v); } });
+  document.title = 'AktIOme – egy vezérlő, az egész rendszer';
+  addEventListener('DOMContentLoaded', () => { const s = document.getElementById('sys');
+    if (s) s.setAttribute('aria-label', 'AktIOme rendszer: vezérlő EXTIO-val, eszközök a kimeneteken, bemenetek, RS-485, 1-Wire, CAN és Wi-Fi'); });
+})();
+</script>
+</head>
+<body><div class="wrap">
+<svg id="sys" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="AktIOme system: controller with EXTIO, devices on outputs, inputs, RS-485, 1-Wire, CAN and Wi-Fi">
+<defs>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0d1722" flood-opacity=".10"/></filter>
+  <filter id="ledG" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.2"/></filter>
+  <filter id="glow" x="-60%" y="-200%" width="220%" height="500%"><feGaussianBlur stdDeviation="9"/></filter>
+  <radialGradient id="bulbG"><stop offset="0" stop-color="#ffe28a" stop-opacity=".95"/><stop offset=".55" stop-color="#ffd24d" stop-opacity=".45"/><stop offset="1" stop-color="#ffd24d" stop-opacity="0"/></radialGradient>
+  <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.2" fill="#dbe2e9"/></pattern>
+  <linearGradient id="gx"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="gy" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".18" stop-color="#fff"/><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <mask id="fadeX" maskUnits="userSpaceOnUse" x="284" y="250" width="1056" height="440"><rect x="284" y="250" width="1056" height="440" fill="url(#gx)"/></mask>
+  <mask id="fadeY" maskUnits="userSpaceOnUse" x="284" y="250" width="1056" height="440"><rect x="284" y="250" width="1056" height="440" fill="url(#gy)"/></mask>
+  <clipPath id="shClip1"><rect x="0" y="0" width="96" height="96" rx="3"/></clipPath>
+</defs>
+<rect width="1600" height="1000" fill="url(#dots)"/>
+
+<g id="wires"></g>
+
+<!-- ============ module (top view render) ============ -->
+<g mask="url(#fadeX)"><image id="mod" href="r_sys/module_top.webp" x="284" y="250" width="1056" height="440" mask="url(#fadeY)"/></g>
+<g id="wtop"></g>
+<circle id="runLed" cx="0" cy="0" r="3.2" fill="#3ee07a" opacity="0"/>
+<g id="modLbl"></g>
+
+<g id="dev"></g>
+<g id="pk"></g>
+</svg>
+</div>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const txt = (p, x, y, s, cls, anchor) => { const e = $('text', { x, y, class: cls }, p); if (anchor) e.setAttribute('text-anchor', anchor); e.textContent = s; return e; };
+const DEV = document.getElementById('dev'), WG = document.getElementById('wires'), PK = document.getElementById('pk');
+
+/* module image: 960 px wide test grid -> svg */
+const IMX = 284, IMY = 250, IMK = 1056 / 960;
+const im = (x, y) => [IMX + x * IMK, IMY + y * IMK];
+/* terminal centres in image px (960 x 400 grid) */
+const T = {
+  r1: im(142, 98), r4: im(277, 98), pwm: im(410, 98), er1: im(548, 98), er4: im(682, 98), er7: im(817, 98),
+  in1: im(142, 300), in2: im(252, 300), rs: im(318, 300), ow: im(370, 300), can: im(405, 300), esp: im(425, 195),
+  run: im(82, 158)
+};
+const rl = document.getElementById('runLed'); rl.setAttribute('cx', T.run[0]); rl.setAttribute('cy', T.run[1]);
+/* labels on the module */
+const ML = document.getElementById('modLbl');
+function pill(x, y, s, col) { const g = $('g', {}, ML); const w = s.length * 8.2 + 22; $('rect', { x: x - w / 2, y: y - 13, width: w, height: 26, rx: 13, fill: col || '#0d1722' }, g); txt(g, x, y + 4.5, s, 'pill-t', 'middle'); }
+pill(im(275, 0)[0], 318, 'UNIT 0 · CONTROLLER'); pill(im(615, 0)[0], 318, 'EXTIO 1', '#0d9488');
+
+/* ---------------- wires ---------------- */
+const W = {};
+function wire(id, cls, pts) { const d = 'M' + pts.map(p => p.join(',')).join(' L'); W[id] = $('path', { d, class: 'w ' + cls }, WG); W[id].cls = cls; return W[id]; }
+const yTop = 238, yBot = 682;
+wire('lamp', 'out', [T.r1, [T.r1[0], yTop], [135, yTop], [135, 232]]);
+wire('shut', 'out', [[T.r1[0] + 8, T.r1[1]], [T.r1[0] + 8, yTop - 16], [312, yTop - 16], [312, 222]]);
+wire('pwm', 'out', [T.pwm, [T.pwm[0], 262], [540, 262], [540, 84]]);
+wire('led1', 'out', [[540, 84], [560, 84]]); wire('led2', 'out', [[540, 154], [560, 154]]); wire('led3', 'out', [[540, 224], [560, 224]]);
+wire('shut2', 'out', [T.er1, [T.er1[0], yTop], [1060, yTop], [1060, 222]]);
+wire('lamp2', 'out', [T.er4, [T.er4[0], yTop + 12], [1245, yTop + 12], [1245, 232]]);
+wire('lamp3', 'out', [T.er7, [T.er7[0], yTop + 24], [1425, yTop + 24], [1425, 232]]);
+wire('btn', 'in', [[190, 708], [190, yBot], [T.in1[0], yBot], T.in1]);
+wire('rs', 'rs', [T.rs, [T.rs[0], 812], [355, 812], [355, 850]]);
+wire('rsInv', 'rs', [[T.rs[0], 812], [585, 812], [585, 842]]);
+wire('ow', 'ow', [T.ow, [T.ow[0], 742], [915, 742], [915, 772]]);
+wire('ow1', 'ow', [[755, 742], [755, 772]]); wire('ow2', 'ow', [[835, 742], [835, 772]]);
+wire('can', 'can', [T.can, [T.can[0], 712], [1520, 712]]);
+wire('canU1', 'can', [[1093, 712], [1093, 762]]);
+wire('can1', 'can', [[1290, 712], [1290, 762]]); wire('can2', 'can', [[1405, 712], [1405, 762]]); wire('can3', 'can', [[1520, 712], [1520, 762]]);
+wire('heat', 'out', [T.r4, [T.r4[0], 274], [480, 274], [480, 212]]);
+wire('irr', 'out', [[T.er7[0] + 8, T.er7[1]], [T.er7[0] + 8, 274], [1460, 274], [1460, 296]]);
+wire('door', 'in', [[880, 586], [880, 606]]);
+wire('div', 'out', [[1190, 586], [1190, 606]]);
+wire('u1b', 'in', [[1031, 932], [1031, 918]]);
+wire('u1l', 'out', [[1155, 918], [1155, 932]]);
+wire('canX', 'can', [T.can, [T.can[0], 712], [1093, 712]]); W.canX.style.opacity = 0;
+wire('wph', 'wifi', [[136, 436], [136, 422]]);
+const wf1 = $('path', { d: 'M250,492 Q330,450 398,470', class: 'w wifi' }, document.getElementById('wtop')); W.wifiM = wf1; wf1.cls = 'wifi';
+
+
+/* ---------------- devices ---------------- */
+function card(x, y, w, h) { return $('rect', { x, y, width: w, height: h, rx: 14, class: 'card' }, DEV); }
+const S = {};   // live parts
+
+/* ceiling lamp / lamps */
+function lamp(cx, y, title, sub, key) {
+  card(cx - 75, y, 150, 128);
+  const g = $('g', {}, DEV);
+  $('line', { x1: cx, y1: y + 10, x2: cx, y2: y + 24, class: 'ic' }, g);
+  const glow = $('circle', { cx, cy: y + 50, r: 44, fill: 'url(#bulbG)', opacity: 0 }, g);
+  $('path', { d: `M${cx - 9},${y + 24} h18 v8 h-18 z`, class: 'ic', fill: '#cfd6de' }, g);
+  const bulb = $('path', { d: `M${cx - 16},${y + 52} a16,16 0 1 1 32,0 c0,9 -7,12 -9,20 h-14 c-2,-8 -9,-11 -9,-20 z`, class: 'ic', fill: '#f4f6f8' }, g);
+  txt(DEV, cx, y + 98, title, 't', 'middle'); txt(DEV, cx, y + 116, sub, 's', 'middle');
+  S[key] = { glow, bulb, on: 0 };
+}
+lamp(135, 104, 'Ceiling lamp', 'Relay R1', 'lamp');
+lamp(1245, 104, 'Garden light', 'EXTIO relay', 'lamp2');
+lamp(1425, 104, 'Pendant lamp', 'EXTIO relay', 'lamp3');
+
+/* roller shutters */
+function shutter(cx, y, title, sub, key) {
+  card(cx - 82, y, 164, 138);
+  const g = $('g', { transform: `translate(${cx - 48},${y + 12})` }, DEV);
+  $('rect', { x: 0, y: 0, width: 96, height: 74, rx: 3, fill: '#cfe6f5', stroke: '#33404e', 'stroke-width': 2 }, g);
+  $('path', { d: 'M48,0 V74 M0,37 H96', stroke: '#33404e', 'stroke-width': 1.5 }, g);
+  const sl = $('g', { 'clip-path': 'url(#shClip1)' }, g);
+  const slats = $('g', {}, sl);
+  for (let i = 0; i < 10; i++) $('rect', { x: 0, y: i * 8 - 80, width: 96, height: 7, fill: i % 2 ? '#9aa6b3' : '#a9b4c0' }, slats);
+  $('rect', { x: -4, y: -6, width: 104, height: 8, rx: 2, fill: '#5d6b7a' }, g);
+  const arr = txt(g, 108, 42, '', 'v'); arr.setAttribute('fill', '#0d9488');
+  txt(DEV, cx, y + 108, title, 't', 'middle'); txt(DEV, cx, y + 126, sub, 's', 'middle');
+  S[key] = { slats, arr, pos: 0.15 };
+}
+shutter(312, 84, 'Roller shutter', 'Relays R2 ▲ / R3 ▼', 'shut');
+{ const g = $('g', {}, DEV);
+  S.schBg = $('rect', { x: 236, y: 60, width: 158, height: 20, rx: 10, fill: '#fff6e8', stroke: '#f0c98a', 'stroke-width': 1 }, g);
+  $('path', { d: 'M248,74 h16 M251,74 a5,5 0 0 1 10,0', fill: 'none', stroke: '#ea7a12', 'stroke-width': 1.8, 'stroke-linecap': 'round' }, g);
+  S.schT = txt(g, 270, 74, 'AUTO · SUNSET 16:42', 'tag'); S.schT.setAttribute('fill', '#b8601f'); }
+shutter(1060, 84, 'Shutter 2', 'EXTIO relays', 'shut2');
+
+/* LED strips */
+function strip(y, title, sub, key, n) {
+  card(560, y, 335, 62);
+  const x0 = 574, x1 = 766, sy = y + 22, sh = 16;
+  $('rect', { x: x0 - 8, y: y + 9, width: x1 - x0 + 12, height: 44, rx: 9, fill: '#1c242d' }, DEV);
+  const glow = $('rect', { x: x0 + 4, y: sy - 4, width: x1 - x0 - 8, height: sh + 8, rx: 8, filter: 'url(#glow)', opacity: 0 }, DEV);
+  $('rect', { x: x0, y: sy, width: x1 - x0, height: sh, rx: 2.5, fill: '#fafaf8', stroke: '#bcc5cf', 'stroke-width': 1 }, DEV);
+  /* copper pads + wires at the start (2 mono, 3 CCT, 4 RGB) */
+  for (let k = 0; k < n; k++) {
+    const py = sy + 2 + k * (sh - 4) / n, ph = (sh - 4) / n - 1.2;
+    $('rect', { x: x0 + 2, y: py, width: 6, height: ph, rx: 1, fill: '#d9a441' }, DEV);
+  }
+  const leds = [], halos = [];
+  for (let i = 0; i < 9; i++) {
+    const cx = x0 + 22 + i * 20, cy = sy + sh / 2;
+    if (i % 3 === 0 && i) $('line', { x1: cx - 10, y1: sy + 1, x2: cx - 10, y2: sy + sh - 1, stroke: '#c9a64a', 'stroke-width': 1, 'stroke-dasharray': '1.5 1.5' }, DEV);
+    halos.push($('circle', { cx, cy, r: 9, filter: 'url(#ledG)', opacity: 0 }, DEV));
+    $('rect', { x: cx - 5.5, y: cy - 5.5, width: 11, height: 11, rx: 1.5, fill: '#fff', stroke: '#c8ced6', 'stroke-width': 1 }, DEV);
+    leds.push($('circle', { cx, cy, r: 3.6, fill: '#ece3bd' }, DEV));
+    $('rect', { x: cx + 7, y: cy - 1.2, width: 3.5, height: 2.4, fill: '#2b333c' }, DEV);
+  }
+  txt(DEV, 784, y + 27, title, 't'); const sv = txt(DEV, 784, y + 46, sub, 's');
+  S[key] = { glow, leds, halos, sv };
+}
+strip(53, 'LED strip', 'dimmable · PWM 1', 'led1', 2);
+strip(123, 'RGB strip', 'PWM 2–4', 'led2', 4);
+strip(193, 'Tunable white', 'warm ↔ cold · PWM 5–6', 'led3', 3);
+
+/* wall push buttons */
+card(40, 706, 300, 128);
+S.btn = [];
+for (let i = 0; i < 3; i++) {
+  const x = 66 + i * 90, y = 722;
+  $('rect', { x, y, width: 68, height: 68, rx: 10, fill: '#f7f8fa', stroke: '#33404e', 'stroke-width': 2 }, DEV);
+  const cap = $('rect', { x: x + 14, y: y + 14, width: 40, height: 40, rx: 8, fill: '#fff', stroke: '#33404e', 'stroke-width': 2, class: 'btn-cap' }, DEV);
+  const dot = $('circle', { cx: x + 34, cy: y + 34, r: 3, fill: '#c6ced7' }, DEV);
+  S.btn.push({ cap, dot });
+}
+txt(DEV, 66, 816, 'Wall push buttons', 't'); txt(DEV, 210, 816, 'inputs I1–I3', 's');
+
+/* phone app + Home Assistant over MQTT */
+card(40, 262, 192, 160);
+$('rect', { x: 58, y: 278, width: 44, height: 82, rx: 9, fill: '#f4f6f8', stroke: '#33404e', 'stroke-width': 2 }, DEV);
+$('rect', { x: 63, y: 287, width: 34, height: 62, rx: 3, fill: '#1d2b38' }, DEV);
+$('path', { d: 'M75,282 h10', class: 'ic', 'stroke-width': 1.6 }, DEV);
+S.phBar = $('rect', { x: 66, y: 291, width: 28, height: 9, rx: 2, fill: '#0d9488', opacity: 0 }, DEV);
+for (let i = 0; i < 3; i++) $('rect', { x: 66, y: 306 + i * 13, width: 28, height: 9, rx: 2, fill: '#2c3d4e' }, DEV);
+{ const g = $('g', { transform: 'translate(112,290)' }, DEV);
+  S.noteG = g; g.setAttribute('opacity', 0.35);
+  $('rect', { x: 0, y: 0, width: 110, height: 48, rx: 9, fill: '#fff', stroke: '#0d9488', 'stroke-width': 1.4 }, g);
+  $('path', { d: 'M0,18 l-7,6 l7,4', fill: '#fff', stroke: '#0d9488', 'stroke-width': 1.4 }, g);
+  S.noteA = txt(g, 10, 20, 'Window open', 't'); S.noteA.setAttribute('style', 'font-size:12.5px');
+  S.noteB = txt(g, 10, 37, 'Living room', 's'); S.noteB.setAttribute('style', 'font-size:11px'); }
+{ const g = $('g', { transform: 'translate(112,350)' }, DEV);   /* house = Home Assistant (generic icon) */
+  $('path', { d: 'M0,10 L10,1 L20,10 V20 H0 Z', class: 'ic', 'stroke-width': 1.6, fill: '#e6f4f2' }, g);
+  $('circle', { cx: 10, cy: 13, r: 2.4, fill: '#0d9488' }, g); }
+txt(DEV, 137, 366, 'Home Assistant', 's');
+txt(DEV, 58, 390, 'Phone app · MQTT', 't'); txt(DEV, 58, 408, 'notifications · control away', 's');
+
+/* Wi-Fi router */
+card(40, 436, 192, 128);
+{ const g = $('g', { transform: 'translate(64,470)' }, DEV);
+  $('rect', { x: 0, y: 18, width: 64, height: 26, rx: 6, class: 'ic', fill: '#f4f6f8' }, g);
+  $('path', { d: 'M12,18 L6,0 M52,18 L58,0', class: 'ic' }, g);
+  for (let i = 0; i < 3; i++) $('circle', { cx: 14 + i * 9, cy: 31, r: 2.4, fill: i ? '#9aa6b3' : '#2f9e44' }, g);
+  S.wave = [];
+  for (let i = 0; i < 3; i++) S.wave.push($('path', { d: `M${78 + i * 9},${12 - i * 4} q${10 + i * 4},${19 + i * 4} 0,${38 + i * 8}`, class: 'ic', stroke: '#0d9488', opacity: .25 }, g)); }
+txt(DEV, 60, 534, 'Wi-Fi network', 't'); txt(DEV, 60, 551, 'web · app · MQTT · HA', 's');
+
+/* energy meter */
+card(262, 850, 186, 128);
+{ const g = $('g', { transform: 'translate(284,866)' }, DEV);
+  $('rect', { x: 0, y: 0, width: 50, height: 62, rx: 6, class: 'ic', fill: '#f4f6f8' }, g);
+  $('rect', { x: 7, y: 9, width: 36, height: 16, rx: 2, fill: '#1d2b38' }, g);
+  $('path', { d: 'M10,40 h30 M10,48 h20', class: 'ic', 'stroke-width': 1.6 }, g); }
+txt(DEV, 344, 880, 'Energy meter', 't'); txt(DEV, 344, 897, 'Modbus RS-485', 's'); S.meter = txt(DEV, 344, 924, '2.41 kW', 'v');
+S.meterL = txt(DEV, 344, 942, 'from the grid', 's');
+
+/* inverter */
+card(468, 842, 240, 140);
+{ const g = $('g', { transform: 'translate(512,858)' }, DEV);
+  $('rect', { x: 0, y: 0, width: 58, height: 80, rx: 6, class: 'ic', fill: '#f4f6f8' }, g);
+  $('rect', { x: 10, y: 10, width: 38, height: 18, rx: 2, fill: '#1d2b38' }, g);
+  $('path', { d: 'M10,40 h38 M10,48 h38 M10,56 h38 M10,64 h38', class: 'ic', 'stroke-width': 1.4 }, g);
+  $('rect', { x: -14, y: 46, width: 14, height: 28, rx: 3, fill: '#0d9488' }, g);       /* Wi-Fi datalogger stick */
+ }
+txt(DEV, 584, 872, 'Inverter', 't'); S.inv = txt(DEV, 584, 896, 'Solar 4.8 kW', 'v'); S.invB = txt(DEV, 584, 916, 'charging 1.2 kW', 's');
+{ const a = txt(DEV, 584, 944, 'A  RS-485 Modbus', 'tag'); a.setAttribute('fill', '#7c5cd6');
+  const b = txt(DEV, 584, 962, 'B  Wi-Fi datalogger', 'tag'); b.setAttribute('fill', '#0d9488'); }
+S.dgw = [6, 11, 16].map(r => $('path', { d: `M${505 - r},900 a${r},${r} 0 0 1 ${2 * r},0`, class: 'ic', stroke: '#0d9488', 'stroke-width': 2, opacity: .3 }, DEV));
+
+/* DS18B20 sensors */
+S.ds = [];
+[[755, 'Living room', 21.3], [835, 'Outside', 5.8], [915, 'Hot water', 46.2]].forEach(([x, n, v]) => {
+  card(x - 40, 772, 80, 140);
+  $('path', { d: `M${x},772 v12`, class: 'ic' }, DEV);
+  $('rect', { x: x - 6, y: 784, width: 12, height: 40, rx: 6, fill: '#c9d1d9', stroke: '#33404e', 'stroke-width': 2 }, DEV);
+  $('circle', { cx: x, cy: 818, r: 3.5, fill: '#2f9e44' }, DEV);
+  S.ds.push({ t: txt(DEV, x, 852, v.toFixed(1) + '°', 'v', 'middle'), v });
+  txt(DEV, x, 872, n, 's', 'middle'); txt(DEV, x, 896, 'DS18B20', 'tag', 'middle').setAttribute('fill', '#2f9e44');
+});
+
+/* second unit */
+card(975, 762, 236, 156);
+{ const s = $('svg', { x: 1004, y: 772, width: 178, height: 100, viewBox: '169 211 1027 577', preserveAspectRatio: 'xMidYMid meet' }, DEV);
+  $('image', { href: 'r_sys/module_top.webp', x: 0, y: 0, width: 2400, height: 1000 }, s); }
+txt(DEV, 1093, 888, 'Unit 1 · Controller', 't', 'middle'); txt(DEV, 1093, 906, 'garage · up to 8 units', 's', 'middle');
+/* Unit 1: its own push button and lamp */
+card(975, 932, 113, 62);
+$('rect', { x: 985, y: 946, width: 32, height: 32, rx: 6, fill: '#f7f8fa', stroke: '#33404e', 'stroke-width': 1.8 }, DEV);
+S.u1cap = $('rect', { x: 992, y: 953, width: 18, height: 18, rx: 4, fill: '#fff', stroke: '#33404e', 'stroke-width': 1.6, class: 'btn-cap' }, DEV);
+S.u1dot = $('circle', { cx: 1001, cy: 962, r: 2.2, fill: '#c6ced7' }, DEV);
+txt(DEV, 1024, 959, 'Button', 't'); txt(DEV, 1024, 977, 'Unit 1 · I1', 's');
+card(1098, 932, 113, 62);
+{ const cx = 1122, g = $('g', {}, DEV);
+  const glow = $('circle', { cx, cy: 960, r: 24, fill: 'url(#bulbG)', opacity: 0 }, g);
+  $('path', { d: `M${cx - 5},940 h10 v5 h-10 z`, class: 'ic', fill: '#cfd6de', 'stroke-width': 1.6 }, g);
+  const bulb = $('path', { d: `M${cx - 10},957 a10,10 0 1 1 20,0 c0,6 -4,8 -6,13 h-8 c-2,-5 -6,-7 -6,-13 z`, class: 'ic', fill: '#f4f6f8', 'stroke-width': 1.6 }, g);
+  S.u1lamp = { glow, bulb, on: 0 }; }
+txt(DEV, 1144, 959, 'Lamp', 't'); txt(DEV, 1144, 977, 'Unit 1 · R1', 's');
+
+/* JK BMS batteries */
+S.bat = [];
+[[1290, 78], [1405, 81], [1520, 76]].forEach(([x, soc], i) => {
+  card(x - 52, 762, 104, 168);
+  $('rect', { x: x - 14, y: 774, width: 28, height: 8, rx: 2, fill: '#33404e' }, DEV);
+  $('rect', { x: x - 30, y: 781, width: 60, height: 84, rx: 7, fill: '#f4f6f8', stroke: '#33404e', 'stroke-width': 2 }, DEV);
+  const f = $('rect', { x: x - 25, y: 786, width: 50, height: 74, rx: 4, fill: '#2f9e44' }, DEV);
+  const st = txt(DEV, x, 834, soc + '%', 'v', 'middle'); st.setAttribute('fill', '#fff');
+  txt(DEV, x, 892, 'JK BMS ' + (i + 1), 't', 'middle'); const a = txt(DEV, x, 910, '16S LiFePO4', 's', 'middle');
+  S.bat.push({ f, st, soc, x });
+});
+
+/* bus labels */
+function blab(x, y, s, col, anchor) { const t = txt(DEV, x, y, s, 'tag', anchor); t.setAttribute('fill', col); }
+blab(T.can[0] + 14, 704, 'CAN BUS', '#ea7a12'); blab(T.rs[0] - 12, 804, 'RS-485 · MODBUS', '#7c5cd6', 'end');
+blab(T.ow[0] + 12, 734, '1-WIRE', '#2f9e44'); blab(214, 674, '24 V INPUTS', '#2563eb');
+
+/* legend */
+{ const g = $('g', { transform: 'translate(40,852)' }, DEV); $('rect', { x: 0, y: 0, width: 210, height: 136, rx: 14, class: 'card' }, g);
+  txt(g, 16, 24, 'Connections', 't');
+  [['out', 'Relay / PWM outputs'], ['in', '24 V inputs'], ['rs', 'RS-485 · Modbus'], ['ow', '1-Wire · DS18B20'], ['can', 'CAN bus'], ['wifi', 'Wi-Fi']].forEach(([c, s], i) => {
+    $('path', { d: `M16,${42 + i * 16} h30`, class: 'w ' + c }, g); txt(g, 56, 46 + i * 16, s, 's'); }); }
+
+/* thermostat: floor heating on relay R4, sensor = Living room DS18B20 */
+card(405, 50, 126, 162);
+S.thRing = $('circle', { cx: 468, cy: 100, r: 30, fill: 'none', stroke: '#e3e8ee', 'stroke-width': 6 }, DEV);
+S.thT = txt(DEV, 468, 105, '21.4°', 'v', 'middle');
+S.thSp = $('circle', { cx: 468, cy: 70, r: 4.5, fill: '#0d1722' }, DEV);
+txt(DEV, 468, 154, 'Floor heating', 't', 'middle'); txt(DEV, 468, 172, 'Relay R4 · set 21.5°', 's', 'middle');
+S.thS = txt(DEV, 468, 196, 'IDLE', 'tag', 'middle');
+
+/* irrigation: 3 zone valves on EXTIO relays, weather from the internet */
+card(1352, 296, 236, 392);
+txt(DEV, 1372, 326, 'Irrigation', 't'); txt(DEV, 1372, 344, 'EXTIO relays · 3 zones', 's');
+{ const g = $('g', { transform: 'translate(1372,362)' }, DEV);
+  $('rect', { x: 0, y: 0, width: 196, height: 58, rx: 10, fill: '#f4f7fa' }, g);
+  $('circle', { cx: 24, cy: 24, r: 9, fill: '#f5b100' }, g);
+  $('path', { d: 'M14,44 a10,10 0 0 1 4,-19 a13,13 0 0 1 24,4 a8,8 0 0 1 0,15 z', fill: '#fff', stroke: '#33404e', 'stroke-width': 1.6 }, g);
+  S.wxP = txt(g, 58, 26, 'Weather 64 %', 'v'); txt(g, 58, 44, 'forecast via Wi-Fi', 's'); }
+S.zone = [];
+[['Lawn', 'R7'], ['Flower bed', 'R8'], ['Drip line', 'R9']].forEach(([n, r], i) => {
+  const y = 432 + i * 70, x = 1398;
+  $('line', { x1: 1372, y1: y - 6, x2: 1568, y2: y - 6, stroke: '#edf1f5' }, DEV);
+  $('rect', { x: x - 7, y: y + 30, width: 14, height: 22, rx: 3, fill: '#c9d1d9', stroke: '#33404e', 'stroke-width': 1.6 }, DEV);
+  $('rect', { x: x - 12, y: y + 24, width: 24, height: 8, rx: 3, fill: '#5d6b7a' }, DEV);
+  const sp = [];
+  for (let k = 0; k < 3; k++) {
+    const r0 = 9 + k * 7;
+    sp.push($('path', { d: `M${x - r0},${y + 22} a${r0},${r0 * 0.9} 0 0 1 ${2 * r0},0`, fill: 'none', stroke: '#2f86d6', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-dasharray': '2 5', opacity: 0 }, DEV));
+  }
+  txt(DEV, 1440, y + 22, n, 't'); const st = txt(DEV, 1440, y + 42, '', 's');
+  S.zone.push({ sp, st });
+});
+$('line', { x1: 1372, y1: 636, x2: 1568, y2: 636, stroke: '#edf1f5' }, DEV);
+$('circle', { cx: 1398, cy: 662, r: 15, fill: '#f4f6f8', stroke: '#33404e', 'stroke-width': 1.8 }, DEV);
+S.wmN = $('line', { x1: 1398, y1: 662, x2: 1398, y2: 652, stroke: '#2f86d6', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, DEV);
+$('circle', { cx: 1398, cy: 662, r: 2.4, fill: '#33404e' }, DEV);
+txt(DEV, 1440, 658, 'Water meter', 't'); S.wmT = txt(DEV, 1440, 677, 'pulse input · 0 L/min', 's');
+
+/* window contact: EXTIO input, pauses the floor heating while open */
+card(790, 606, 260, 88);
+{ const g = $('g', { transform: 'translate(808,618)' }, DEV);
+  $('rect', { x: 0, y: 0, width: 46, height: 60, rx: 3, fill: '#cfe6f5', stroke: '#33404e', 'stroke-width': 2 }, g);
+  S.sash = $('rect', { x: 4, y: 4, width: 38, height: 52, rx: 2, fill: '#e8f3fb', stroke: '#33404e', 'stroke-width': 1.6 }, g);
+  S.mag = $('rect', { x: 40, y: 24, width: 8, height: 12, rx: 2, fill: '#2563eb' }, g); }
+txt(DEV, 872, 634, 'Window contact', 't'); txt(DEV, 872, 652, 'Living room · EXTIO input', 's');
+S.winS = txt(DEV, 872, 678, 'CLOSED', 'tag'); S.winS.setAttribute('fill', '#8a96a3');
+
+/* solar diverter: spare solar power into the boiler, EXTIO PWM -> 0-10 V power controller */
+card(1100, 606, 240, 88);
+{ const g = $('g', { transform: 'translate(1118,616)' }, DEV);
+  $('rect', { x: 0, y: 0, width: 36, height: 66, rx: 12, fill: '#f4f6f8', stroke: '#33404e', 'stroke-width': 2 }, g);
+  S.divF = $('rect', { x: 4, y: 40, width: 28, height: 22, rx: 8, fill: '#ea7a12', opacity: .8 }, g);
+  $('path', { d: 'M10,-2 v-6 M26,-2 v-6', class: 'ic', 'stroke-width': 1.6 }, g); }
+txt(DEV, 1168, 634, 'Solar diverter', 't'); S.divV = txt(DEV, 1168, 656, 'Boiler 70 % · 2.1 kW', 'v');
+txt(DEV, 1168, 676, 'spare solar · EXTIO PWM', 's');
+
+/* ---------------- animation ---------------- */
+const packets = [];
+function send(id, rev, ms) {
+  const p = W[id]; if (!p) return; const len = p.getTotalLength();
+  const c = $('circle', { r: 6, class: 'pk ' + p.cls }, PK);
+  packets.push({ c, p, len, t0: performance.now(), ms: ms || 650, rev });
+}
+const chain = (list) => { let d = 0; list.forEach(([id, rev, ms]) => { setTimeout(() => send(id, rev, ms), d); d += (ms || 650) * 0.92; }); return d; };
+function press(i, hold) { const b = S.btn[i]; b.cap.classList.add('dn'); b.dot.setAttribute('fill', '#2563eb'); setTimeout(() => { b.cap.classList.remove('dn'); b.dot.setAttribute('fill', '#c6ced7'); }, hold || 220); }
+
+let lampOn = 0, shutTarget = 0.15, shutDir = 0, led1 = 0.08, led1T = 0.08;
+function u1press() { S.u1cap.classList.add('dn'); S.u1dot.setAttribute('fill', '#2563eb'); setTimeout(() => { S.u1cap.classList.remove('dn'); S.u1dot.setAttribute('fill', '#c6ced7'); }, 220); }
+function setLamp(k, on) { const L = S[k]; L.on = on; L.glow.setAttribute('opacity', on ? 1 : 0); L.bulb.setAttribute('fill', on ? '#ffe28a' : '#f4f6f8'); }
+
+const SEQ = 16000;
+function scene() {
+  /* 1: short press -> ceiling lamp on */
+  setTimeout(() => { press(0); const d = chain([['btn', 1, 600], ['lamp', 0, 650]]); setTimeout(() => setLamp('lamp', 1), d + 80); }, 500);
+  /* 2: second button -> shutter down */
+  setTimeout(() => { S.schT.textContent = 'SUNSET · CLOSING ▼'; S.schBg.setAttribute('fill', '#ffe2b8'); const d = chain([['shut', 0, 650]]); setTimeout(() => { shutTarget = 1; }, d); setTimeout(() => { S.schT.textContent = 'AUTO · SUNSET 16:42'; S.schBg.setAttribute('fill', '#fff6e8'); }, 4200); }, 2600);
+  /* 3: long press -> LED strip dims up */
+  setTimeout(() => { press(2, 1800); const d = chain([['btn', 1, 600], ['pwm', 0, 700], ['led1', 0, 250]]); setTimeout(() => { led1T = 0.95; }, d); }, 5200);
+  /* 4: rule over CAN: Unit 1 switches the garden light */
+  setTimeout(() => { u1press(); const d = chain([['u1b', 0, 300], ['canU1', 1, 350], ['canX', 1, 800], ['lamp2', 0, 650]]); setTimeout(() => setLamp('lamp2', 1), d + 60); }, 7600);
+  /* Unit 0 wall button -> CAN -> lamp on Unit 1 */
+  setTimeout(() => { press(2); const d = chain([['btn', 1, 600], ['canX', 0, 800], ['canU1', 0, 350], ['u1l', 0, 300]]); setTimeout(() => setLamp('u1lamp', 1), d + 60); }, 9000);
+  /* 5: evening: everything back */
+  setTimeout(() => { press(0); const d = chain([['btn', 1, 600], ['lamp', 0, 650]]); setTimeout(() => setLamp('lamp', 0), d + 80); }, 10400);
+  setTimeout(() => { press(1); const d = chain([['btn', 1, 600], ['shut', 0, 650]]); setTimeout(() => { shutTarget = 0.15; }, d); }, 12000);
+  setTimeout(() => { press(2, 1500); const d = chain([['btn', 1, 600], ['pwm', 0, 700], ['led1', 0, 250]]); setTimeout(() => { led1T = 0.08; }, d); }, 13300);
+  setTimeout(() => { u1press(); const d = chain([['u1b', 0, 300], ['canU1', 1, 350], ['canX', 1, 800], ['lamp2', 0, 650]]); setTimeout(() => setLamp('lamp2', 0), d + 60); }, 14200);
+  setTimeout(() => { press(2); const d = chain([['btn', 1, 600], ['canX', 0, 800], ['canU1', 0, 350], ['u1l', 0, 300]]); setTimeout(() => setLamp('u1lamp', 0), d + 60); }, 15000);
+}
+scene(); setInterval(scene, SEQ);
+setLamp('lamp3', 1);
+
+/* background traffic: bus polling */
+let bt = 0;
+setInterval(() => {
+  bt++;
+  if (bt % 3 === 0) { send('rs', 0, 700); setTimeout(() => send('rs', 1, 700), 760); }
+  if (bt % 3 === 1) { send('rsInv', 0, 600); setTimeout(() => send('rsInv', 1, 600), 660); }
+  if (bt % 4 === 0) { send('ow', 0, 700); send('ow1', 0, 300); setTimeout(() => send('ow2', 0, 250), 350); }
+  if (bt % 2 === 0) { const k = ['can1', 'can2', 'can3'][bt / 2 % 3]; send(k, 1, 300); }
+  if (bt % 2 === 1) send('wifiM', bt % 4 === 1, 900);
+}, 700);
+
+/* phone notifications: module -> router -> phone */
+function notify(a, b) {
+  send('wifiM', 1, 800); setTimeout(() => send('wph', 0, 250), 760);
+  setTimeout(() => { S.noteA.textContent = a; S.noteB.textContent = b; S.noteG.setAttribute('opacity', 1); S.phBar.setAttribute('opacity', 1);
+    setTimeout(() => { S.noteG.setAttribute('opacity', 0.35); S.phBar.setAttribute('opacity', 0); }, 3200); }, 1000);
+}
+
+/* thermostat + irrigation */
+let wLit = 312, wAng = 0, nIrr = 0, winOpen = false, divL = 0.6, thT = 21.3, heat = 0, zPrev = -1, wx = 64;
+setInterval(() => {
+  const wt = (performance.now() / 1000) % 32, open = wt > 19 && wt < 27;
+  if (open !== winOpen) { winOpen = open; send('door', 1, 500);
+    S.sash.setAttribute('transform', open ? 'translate(23,0) scale(0.35,1) translate(-23,0)' : ''); S.mag.setAttribute('fill', open ? '#c6ced7' : '#2563eb');
+    S.winS.textContent = open ? 'OPEN · heating paused' : 'CLOSED'; S.winS.setAttribute('fill', open ? '#2563eb' : '#8a96a3');
+    notify(open ? 'Window open' : 'Window closed', open ? 'heating paused' : 'heating resumes');
+    if (open && heat) { heat = 0; setTimeout(() => send('heat', 0, 700), 450); } }
+  thT += heat ? 0.012 : winOpen ? -0.02 : -0.010;
+  if (!winOpen && !heat && thT < 21.2) { heat = 1; send('heat', 0, 700); }
+  if (heat && thT > 21.6) { heat = 0; send('heat', 0, 700); }
+  S.thT.textContent = thT.toFixed(1) + '°'; S.ds[0].v = thT;
+  S.thRing.setAttribute('stroke', heat ? '#ea7a12' : '#e3e8ee');
+  S.thS.textContent = winOpen ? 'WINDOW OPEN' : heat ? 'HEATING' : 'IDLE'; S.thS.setAttribute('fill', winOpen ? '#2563eb' : heat ? '#ea7a12' : '#8a96a3');
+  const tt = (performance.now() / 1000) % 16, z = tt < 15 ? Math.floor(tt / 5) : 3;
+  if (z !== zPrev) { if (z < 3 || zPrev < 3) send('irr', 0, 700); zPrev = z; }
+  S.zone.forEach((Z, i) => {
+    if (i === z) { const left = Math.round((5 - (tt - 5 * i)) * 36); Z.st.textContent = 'watering · ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + ' left'; Z.st.setAttribute('fill', '#2f86d6'); }
+    else { Z.st.textContent = z === 3 ? 'next 06:00 · ' + wx + ' %' : i < z ? 'done today' : 'waiting'; Z.st.setAttribute('fill', '#566373'); }
+  });
+  const lpm = z < 3 ? [14.2, 8.6, 3.1][z] + 0.3 * Math.sin(tt * 3) : 0; wLit += lpm * 0.15;
+  S.wmT.textContent = (lpm ? lpm.toFixed(1) + ' L/min' : 'idle') + ' · today ' + Math.round(wLit) + ' L';
+  wAng += lpm * 4; S.wmN.setAttribute('transform', `rotate(${wAng.toFixed(1)} 1398 662)`);
+  if (z === 0 && tt < 0.3 && !nIrr) { nIrr = 1; setTimeout(() => notify('Watering started', 'Lawn · weather ' + wx + ' %'), 500); } if (tt > 1) nIrr = 0;
+  wx = Math.round(64 + 3 * Math.sin(performance.now() / 9000)); S.wxP.textContent = 'Weather ' + wx + ' %';
+}, 250);
+
+/* values */
+const hsv = (h, s, v) => { const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5), f(3), f(1)].map(x => Math.round(x * 255)); };
+const cct = (t) => { const w = [255, 170, 80], c = [200, 225, 255]; return w.map((v, i) => Math.round(v + (c[i] - v) * t)); };
+const rgb = a => `rgb(${a[0]},${a[1]},${a[2]})`;
+function paintStrip(st, col, lvl) {
+  const on = lvl > 0.05, c = rgb(col), lt = rgb(col.map(v => Math.round(v + (255 - v) * 0.55)));
+  st.leds.forEach(l => l.setAttribute('fill', on ? lt : '#ece3bd'));
+  st.halos.forEach(h => { h.setAttribute('fill', c); h.setAttribute('opacity', on ? 0.25 + 0.7 * lvl : 0); });
+  st.glow.setAttribute('fill', c); st.glow.setAttribute('opacity', on ? 0.55 * lvl : 0);
+}
+let last = performance.now(), t0 = last;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (now - last) / 1000); last = now; const t = (now - t0) / 1000;
+  for (let i = packets.length - 1; i >= 0; i--) {
+    const k = packets[i], f = (now - k.t0) / k.ms;
+    if (f >= 1) { k.c.remove(); packets.splice(i, 1); continue; }
+    const pt = k.p.getPointAtLength((k.rev ? 1 - f : f) * k.len);
+    k.c.setAttribute('cx', pt.x); k.c.setAttribute('cy', pt.y); k.c.setAttribute('opacity', f < .1 ? f * 10 : f > .9 ? (1 - f) * 10 : 1);
+  }
+  /* shutters */
+  const sh = S.shut, d = shutTarget - sh.pos;
+  if (Math.abs(d) > 0.003) { sh.pos += Math.sign(d) * Math.min(Math.abs(d), dt * 0.32); sh.arr.textContent = d > 0 ? '▼' : '▲'; } else sh.arr.textContent = '';
+  sh.slats.setAttribute('transform', `translate(0,${sh.pos * 80})`);
+  S.shut2.slats.setAttribute('transform', `translate(0,${(0.55 + 0.05 * Math.sin(t * .2)) * 80})`);
+  /* strips */
+  led1 += (led1T - led1) * Math.min(1, dt * 1.6);
+  paintStrip(S.led1, [255, 214, 140], led1); S.led1.sv.textContent = 'dimmable · ' + Math.round(led1 * 100) + ' %';
+  const h = (t * 40) % 360; paintStrip(S.led2, hsv(h, 0.85, 1), 0.9);
+  const ct = 0.5 + 0.5 * Math.sin(t * 0.7); paintStrip(S.led3, cct(ct), 0.85); S.led3.sv.textContent = 'PWM 5–6 · ' + Math.round((2700 + ct * 3800) / 50) * 50 + ' K';
+  /* wifi waves */
+  S.wave.forEach((w, i) => w.setAttribute('opacity', 0.2 + 0.8 * Math.max(0, Math.sin(t * 3 - i * 0.9))));
+  S.dgw.forEach((w, i) => w.setAttribute('opacity', 0.15 + 0.85 * Math.max(0, Math.sin(t * 3 - i * 0.9))));
+  S.zone.forEach((Z, i) => Z.sp.forEach((p, k) => { p.setAttribute('opacity', i === zPrev ? 0.25 + 0.75 * Math.max(0, Math.sin(t * 6 - k * 1.1)) : 0); p.setAttribute('stroke-dashoffset', -t * 14); }));
+  document.getElementById('runLed').setAttribute('opacity', (t % 1) < 0.5 ? 1 : 0);
+}
+requestAnimationFrame(frame);
+/* slow value changes */
+setInterval(() => {
+  const t = performance.now() / 1000;
+  const pv = 4.6 + 0.5 * Math.sin(t / 7), load = 1.9 + 0.6 * Math.sin(t / 3.3) + (lampOn ? 0.1 : 0);
+  divL = Math.max(0, Math.min(1, 0.55 + 0.4 * Math.sin(t / 6)));
+  S.divV.textContent = 'Boiler ' + Math.round(divL * 100) + ' % · ' + (divL * 3).toFixed(1) + ' kW';
+  S.divF.setAttribute('height', 4 + 54 * divL); S.divF.setAttribute('y', 62 - (4 + 54 * divL)); S.divF.setAttribute('opacity', 0.35 + 0.6 * divL);
+  if (Math.round(t) % 3 === 0) send('div', 0, 450);
+  S.inv.textContent = 'Solar ' + pv.toFixed(1) + ' kW'; const chg = pv - load - 0.9;
+  S.invB.textContent = chg > 0 ? 'charging ' + chg.toFixed(1) + ' kW' : 'discharging ' + (-chg).toFixed(1) + ' kW';
+  const grid = 0.4 + 0.3 * Math.sin(t / 5); S.meter.textContent = Math.abs(grid).toFixed(2) + ' kW'; S.meterL.textContent = grid >= 0 ? 'from the grid' : 'to the grid';
+  S.ds.forEach((s, i) => { s.t.textContent = (s.v + (i ? 0.2 * Math.sin(t / (4 + i) + i) : 0)).toFixed(1) + '°'; });
+  S.bat.forEach((b, i) => { const v = Math.min(99, b.soc + (t / 40) % 6); const h = 74 * v / 100; b.f.setAttribute('y', 786 + 74 - h); b.f.setAttribute('height', h); b.st.textContent = Math.round(v) + '%'; });
+}, 1000);
+</script>
+</body>
+</html>

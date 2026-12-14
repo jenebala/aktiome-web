@@ -2,133 +2,899 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="robots" content="noindex"><!-- test phase: remove when the site is final -->
-<meta name="description" content="AktIOme – a small PLC-like lighting control module for smart homes, integrated over MQTT.">
-<link rel="stylesheet" href="site.css">
-<title>AktIOme - Lighting control module</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AktIOme Controller – lighting, shutter and heating controller for the DIN rail</title>
+<link rel="alternate" hreflang="en" href="index.html"><link rel="alternate" hreflang="hu" href="hu.html">
+<script>try{if(!localStorage.getItem('aktLang')&&/^hu/i.test(navigator.language||'')&&!/lang=en/.test(location.search))location.replace('hu.html'+location.hash)}catch(e){}</script>
+
+<meta name="description" content="AktIOme Controller: 13 inputs, 6 relays, 9 PWM channels, RS-485, CAN, DS18B20 and Wi-Fi / MQTT in one DIN-rail module.">
+<script>(function(){var t;try{t=localStorage.getItem('aktTheme')}catch(e){}var m=matchMedia('(prefers-color-scheme: dark)');function set(d){document.documentElement.setAttribute('data-theme',d?'dark':'light')}set(t?t==='dark':m.matches);m.addEventListener&&m.addEventListener('change',function(e){var s;try{s=localStorage.getItem('aktTheme')}catch(x){}if(!s)set(e.matches)});window.aktTheme=function(){var d=document.documentElement.getAttribute('data-theme')!=='dark';set(d);try{localStorage.setItem('aktTheme',d?'dark':'light')}catch(e){}}})();</script>
+<style>
+  :root { --ink:#0d1722; --soft:#566373; --line:#dde3ea; --bg:#f5f7f9; --teal:#0d9488; --teal2:#14b8a6; --cyan:#6fdcfb; --dark:#07121a; --dark2:#0e1d29; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:#fff; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  .wrap { max-width:1180px; margin:0 auto; padding:0 28px; }
+  h1,h2,h3 { letter-spacing:-.015em; margin:0; }
+  .kicker { font-size:13px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--teal); }
+  .lead { font-size:18px; line-height:1.6; color:var(--soft); }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border-radius:10px; font-weight:600; font-size:15px; text-decoration:none; border:1px solid transparent; cursor:pointer; }
+  .btn.pri { background:var(--teal); color:#fff; } .btn.pri:hover { background:#0b8077; }
+  .btn.sec { border-color:#c9d2dc; background:rgba(255,255,255,.7); } .btn.sec:hover { background:#fff; }
+  .btn.ghost { border-color:#2b4152; color:#dce8f0; } .btn.ghost:hover { background:#13263a; }
+
+  /* header */
+  header { position:fixed; inset:0 0 auto 0; z-index:20; transition: background .3s, box-shadow .3s; }
+  header.solid { background:rgba(255,255,255,.97); box-shadow:0 1px 0 var(--line); }
+  header .wrap { display:flex; align-items:center; height:64px; gap:28px; }
+  .brand { display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:700; font-size:19px; }
+  .brand svg { width:34px; height:34px; } .brand b { color:var(--teal); font-weight:700; }
+  nav { display:flex; gap:18px; margin-left:auto; font-size:14.5px; }
+  nav a { text-decoration:none; color:#33404e; white-space:nowrap; } nav a:hover { color:var(--teal); }
+  header .btn { padding:8px 16px; font-size:14px; }
+  /* language switch */
+  .lang { display:flex; border:1px solid #c9d2dc; border-radius:9px; overflow:hidden; font-size:13px; font-weight:600; margin-left:4px; }
+  .lang a { padding:6px 10px; text-decoration:none; color:#55626f; } .lang a.on { background:var(--ink); color:#fff; }
+  @media (max-width:1240px){ nav { display:none; } .lang { margin-left:auto; } }
+  @media (max-width:560px){ header .wrap { gap:10px; padding:0 14px; } .lang a { padding:6px 8px; } header .btn { padding:7px 11px; font-size:13px; } .brand { font-size:17px; } .brand svg { width:30px; height:30px; } }
+
+  /* scroll story with the 3D model */
+  #story { position:relative; height:calc(var(--n) * 52vh + 48vh); background: radial-gradient(ellipse at 62% 45%, #eef2f5 0%, #d9dfe5 55%, #c3cbd4 100%); }
+  .sticky { position:sticky; top:0; height:100vh; overflow:hidden; }
+  #stage { position:absolute; inset:0; }
+  .sticky::after { content:''; position:absolute; inset:0; pointer-events:none; background: linear-gradient(90deg, rgba(236,240,244,.92) 0%, rgba(236,240,244,.7) 30%, rgba(236,240,244,0) 48%); }
+  .card, .dots, .scrollhint { z-index:2; } .lbl { z-index:3; }
+  #stage canvas { display:block; }
+
+  #stage .shot { position:absolute; inset:0; opacity:0; will-change: opacity, transform; pointer-events:none; }
+  #stage .shot img { position:absolute; display:block;
+    --m: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 7%, #000 72%, transparent 97%);
+    -webkit-mask-image: var(--m); -webkit-mask-composite: source-in; mask-image: var(--m); mask-composite: intersect; }
+  .card { position:absolute; left:max(28px, calc((100vw - 1180px) / 2 + 28px)); top:50%; transform:translateY(-44%); width:min(440px, 38vw);
+    opacity:0; transition: opacity .45s, transform .45s; pointer-events:none; }
+  .card.on { opacity:1; transform:translateY(-50%); pointer-events:auto; }
+  .card h2 { font-size:clamp(28px, 3vw, 40px); line-height:1.12; margin:10px 0 14px; }
+  .card p { font-size:17px; line-height:1.6; color:#3e4a58; margin:0; }
+  .card .num { font: 600 13px ui-monospace, Consolas, monospace; color:var(--soft); margin-top:22px; }
+  .card.hero { width:min(560px, 46vw); }
+  .card.hero h1 { font-size:clamp(36px, 4.6vw, 60px); line-height:1.04; margin:14px 0 18px; }
+  .card.hero p { font-size:19px; }
+  .card.hero .cta { display:flex; gap:10px; margin-top:28px; flex-wrap:wrap; }
+  .stats { display:flex; gap:0; margin-top:34px; border-top:1px solid #c5ced8; padding-top:18px; }
+  .stats div { flex:1; } .stats b { display:block; font-size:28px; font-weight:700; } .stats span { font-size:13px; color:var(--soft); }
+  .dots { position:absolute; right:26px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:10px; }
+  .dots i { width:8px; height:8px; border-radius:50%; background:#9aa6b3; transition: all .3s; }
+  .dots i.on { background:var(--teal); height:22px; border-radius:4px; }
+  .scrollhint { position:absolute; left:50%; bottom:26px; transform:translateX(-50%); font-size:13px; color:var(--soft); transition: opacity .3s; }
+  .scrollhint::after { content:''; display:block; width:1px; height:26px; background:var(--soft); margin:8px auto 0; animation: sh 1.6s infinite; transform-origin:top; }
+  @keyframes sh { 0%{transform:scaleY(0)} 60%{transform:scaleY(1)} 100%{transform:scaleY(1); opacity:0} }
+  .lbl { position:absolute; left:0; top:0; pointer-events:none; opacity:0; transition: opacity .35s; white-space:nowrap; }
+  .lbl.on { opacity:1; }
+  .lbl span { position:absolute; left:0; bottom:28px; transform:translateX(-50%); background:var(--dark); color:#fff; font-size:13px; font-weight:600;
+    padding:6px 11px; border-radius:8px; box-shadow:0 6px 18px rgba(7,18,26,.25); }
+  .lbl span::after { content:''; position:absolute; left:50%; top:100%; width:1px; height:22px; background:var(--dark); }
+  .lbl::before { content:''; position:absolute; left:-4px; top:-4px; width:8px; height:8px; border-radius:50%; background:var(--teal2); box-shadow:0 0 0 4px rgba(20,184,166,.25); }
+  @media (max-width:900px){
+    .card, .card.hero { left:20px; right:20px; width:auto; top:auto; bottom:28px; transform:translateY(12px); background:rgba(255,255,255,.95);
+      padding:18px 20px; border-radius:16px; box-shadow:0 10px 30px rgba(20,30,50,.12); }
+    .card.on { transform:none; }
+    .card.hero h1 { font-size:32px; } .card.hero p, .card p { font-size:15px; } .stats b { font-size:21px; }
+    .dots, .scrollhint, .sticky::after, .lbl, .card.hero .stats { display:none; }
+  }
+
+  /* sections */
+  section.s { padding:110px 0; }
+  .shead { max-width:720px; margin-bottom:54px; }
+  .shead h2 { font-size:clamp(30px, 3.4vw, 44px); line-height:1.12; margin:12px 0 16px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; }
+  .feat { border:1px solid var(--line); border-radius:16px; padding:26px 24px; background:#fff; transition: box-shadow .2s, transform .2s; }
+  .feat:hover { box-shadow:0 14px 36px rgba(15,30,50,.08); transform:translateY(-2px); }
+  .feat svg { width:34px; height:34px; stroke:var(--teal); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .feat h3 { font-size:19px; margin:16px 0 8px; } .feat p { margin:0; color:var(--soft); line-height:1.6; font-size:15px; }
+  @media (max-width:900px){ .grid3 { grid-template-columns:1fr; } section.s { padding:72px 0; } }
+
+  .dark { background:var(--dark); color:#e6eef5; }
+  .dark .lead, .dark p { color:#9fb0c0; } .dark .kicker { color:var(--cyan); }
+  .pillars { display:grid; grid-template-columns:repeat(3, 1fr); gap:44px; }
+  .pillars div { border-top:2px solid #1d3546; padding-top:22px; }
+  .pillars b { display:block; font-size:19px; margin-bottom:10px; color:#fff; } .pillars p { margin:0; line-height:1.65; }
+  @media (max-width:900px){ .pillars { grid-template-columns:1fr; gap:26px; } }
+
+  .split { display:grid; grid-template-columns:1.1fr .9fr; gap:70px; align-items:center; }
+  @media (max-width:900px){ .split { grid-template-columns:1fr; gap:40px; } }
+  .ways { display:grid; gap:4px; }
+  .way { display:grid; grid-template-columns:44px 1fr; gap:16px; padding:18px 0; border-bottom:1px solid var(--line); }
+  .way:last-child { border:0; }
+  .way i { width:44px; height:44px; border-radius:12px; background:#e6f5f3; display:grid; place-items:center; }
+  .way i svg { width:22px; height:22px; stroke:var(--teal); fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  .way b { font-size:17px; } .way p { margin:5px 0 0; color:var(--soft); line-height:1.55; font-size:15px; }
+
+  /* phone mockup */
+  .phone { width:310px; margin:0 auto; background:#0f1620; border-radius:38px; padding:14px; box-shadow:0 30px 70px rgba(10,20,35,.28), inset 0 0 0 2px #2a3644; color:#e6edf5; font-size:14px; }
+  .phone .scr { background:#0b1118; border-radius:28px; padding:18px 14px 16px; }
+  .phone .top { display:flex; justify-content:space-between; font-size:12px; color:#8b98a8; padding:0 6px 14px; }
+  .phone h4 { margin:0 6px 12px; font-size:20px; }
+  .chips { display:flex; gap:6px; margin:0 4px 12px; } .chips span { font-size:12px; padding:5px 10px; border-radius:999px; background:#18212d; color:#9fb0c0; }
+  .chips span.on { background:#0f9d8f; color:#fff; }
+  .list { background:#151e29; border-radius:16px; overflow:hidden; }
+  .row { display:flex; align-items:center; gap:11px; padding:12px; border-bottom:1px solid #1e2935; }
+  .row:last-child { border:0; }
+  .row .ic { width:32px; height:32px; border-radius:10px; background:#22303f; display:grid; place-items:center; font-size:15px; }
+  .row .ic.lit { background:#3d3418; }
+  .row .nm { flex:1; line-height:1.25; } .row .nm small { display:block; color:#8b98a8; font-size:12px; }
+  .sw { width:40px; height:24px; border-radius:12px; background:#344152; position:relative; cursor:pointer; flex:none; }
+  .sw::after { content:''; position:absolute; left:3px; top:3px; width:18px; height:18px; border-radius:50%; background:#cfd8e3; transition:left .15s; }
+  .sw.on { background:#0f9d8f; } .sw.on::after { left:19px; background:#fff; }
+  .bar { height:4px; border-radius:2px; background:#2a3644; margin-top:6px; overflow:hidden; } .bar i { display:block; height:100%; background:#14c8b8; }
+  .sh { display:flex; gap:4px; } .sh b { width:30px; height:28px; border-radius:8px; background:#22303f; display:grid; place-items:center; font-size:11px; font-weight:400; }
+  .thc { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+  .thc div { background:#151e29; border-radius:16px; padding:12px; } .thc b { font-size:22px; display:block; } .thc small { color:#8b98a8; font-size:12px; }
+  .scn { display:flex; gap:6px; margin-top:8px; } .scn span { flex:1; text-align:center; font-size:12px; padding:9px 0; border-radius:12px; background:#173434; color:#bff3ea; }
+
+  /* units diagram */
+  .units svg { width:100%; height:auto; }
+  .tags { display:flex; gap:8px; flex-wrap:wrap; margin-top:24px; } .tags span { border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:14px; color:#33404e; }
+
+  /* app summary under the Control section */
+  .apph { margin:80px 0 26px; padding-top:44px; border-top:1px solid var(--line); } .apph h3 { font-size:26px; margin-top:10px; }
+  .apps { display:grid; grid-template-columns:repeat(4, 1fr); gap:30px 28px; }
+  .apps svg { width:26px; height:26px; stroke:var(--teal); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; display:block; margin-bottom:10px; }
+  .apps b { font-size:16px; } .apps p { margin:5px 0 0; color:var(--soft); font-size:14.5px; line-height:1.55; }
+  .appnote { margin:30px 0 0; font-size:14px; color:var(--soft); }
+  a.more { color:var(--teal); font-weight:600; text-decoration:none; white-space:nowrap; } a.more:hover { text-decoration:underline; }
+  @media (max-width:900px){ .apps { grid-template-columns:1fr 1fr; gap:24px 20px; } .apph { margin-top:50px; } }
+
+  /* EXTIO expansion */
+  .xpic { margin:0 0 30px; }
+  .xpic img, .xsplit img { width:100%; height:auto; display:block; object-fit:cover; border-radius:22px;
+    background: radial-gradient(ellipse at 62% 45%, #eef2f5 0%, #d9dfe5 55%, #c3cbd4 100%); }
+  .xpic img { aspect-ratio:2.15; }
+  .xsplit { display:grid; grid-template-columns:.95fr 1.05fr; gap:60px; align-items:center; }
+  .xsplit img { aspect-ratio:1.6; }
+  .xnums { display:grid; grid-template-columns:repeat(3, 1fr); border-top:1px solid var(--line); margin-top:26px; }
+  .xnums div { padding:16px 0 4px; } .xnums b { display:block; font-size:30px; font-weight:700; } .xnums span { font-size:13px; color:var(--soft); }
+  .xnums.tot b { color:var(--teal); }
+  .xcap { font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); margin-top:26px; }
+  .xwarn { display:flex; gap:10px; align-items:flex-start; margin-top:26px; padding:14px 16px; border-radius:12px; background:#fdecec; color:#8f1d1d; font-size:15px; line-height:1.5; }
+  .xwarn b { color:#c62828; }
+  @media (max-width:900px){ .xsplit { grid-template-columns:1fr; gap:30px; } .xpic { margin:0 -10px 20px; } .xnums b { font-size:24px; } }
+
+  /* demo band */
+  .demo { background: linear-gradient(120deg, #0b2a2f, #07121a 60%); color:#fff; border-radius:24px; padding:54px; display:grid; grid-template-columns:1fr auto; gap:30px; align-items:center; }
+  .demo h2 { font-size:32px; margin:10px 0 12px; } .demo p { margin:0; color:#a7bccb; font-size:17px; line-height:1.6; max-width:640px; }
+  @media (max-width:900px){ .demo { grid-template-columns:1fr; padding:34px 26px; } }
+
+  /* specs */
+  .specs { display:grid; grid-template-columns:1fr 1fr; gap:0 60px; }
+  .specs dl { margin:0; display:grid; grid-template-columns:170px 1fr; }
+  .specs dt, .specs dd { padding:15px 0; border-bottom:1px solid var(--line); margin:0; font-size:15px; }
+  .specs dt { color:var(--soft); } .specs dd { font-weight:500; }
+  .note { margin-top:22px; font-size:13px; color:var(--soft); }
+  @media (max-width:900px){ .specs { grid-template-columns:1fr; } .specs dl { grid-template-columns:130px 1fr; } }
+
+  footer { background:var(--dark); color:#9fb0c0; padding:60px 0 34px; font-size:14px; }
+  footer .wrap { display:grid; grid-template-columns:2fr 1fr 1fr; gap:40px; }
+  footer .brand { color:#fff; } footer h5 { color:#fff; font-size:14px; margin:0 0 12px; }
+  footer a { display:block; text-decoration:none; padding:4px 0; } footer a:hover { color:#fff; }
+  footer .copy { grid-column:1/-1; border-top:1px solid #1b2d3b; padding-top:24px; margin-top:20px; font-size:13px; }
+  @media (max-width:700px){ footer .wrap { grid-template-columns:1fr 1fr; } footer .wrap > div:first-child { grid-column:1/-1; } }
+
+  /* setup steps */
+  .steps { display:grid; grid-template-columns:repeat(4, 1fr); gap:20px; counter-reset:st; }
+  .step { border:1px solid var(--line); border-radius:18px; background:#fff; overflow:hidden; display:flex; flex-direction:column; }
+  .step .mini { background:var(--bg); border-bottom:1px solid var(--line); height:178px; display:grid; place-items:center; padding:16px; }
+  .step .tx { padding:20px 22px 24px; }
+  .step .n { font:700 13px ui-monospace, Consolas, monospace; color:var(--teal); }
+  .step h3 { font-size:19px; margin:8px 0 8px; } .step p { margin:0; color:var(--soft); font-size:15px; line-height:1.6; }
+  .mini svg { width:100%; height:100%; }
+  .scrn { width:100%; max-width:230px; background:#fff; border:1px solid #d3dbe3; border-radius:12px; box-shadow:0 8px 22px rgba(15,30,50,.08); font-size:12.5px; overflow:hidden; }
+  .scrn .h { padding:8px 11px; font-weight:700; border-bottom:1px solid #e6ebf0; display:flex; justify-content:space-between; color:#33404e; }
+  .scrn .h small { font-weight:500; color:var(--soft); }
+  .scrn .r { padding:7px 11px; display:flex; align-items:center; gap:8px; border-bottom:1px solid #eef2f5; color:#33404e; }
+  .scrn .r:last-child { border:0; }
+  .scrn .r.sel { background:#e6f5f3; color:#0b6e66; font-weight:600; }
+  .scrn .r i { font-style:normal; margin-left:auto; color:var(--soft); font-size:11.5px; }
+  .scrn .lrn { margin:10px 11px; padding:9px 10px; border-radius:9px; background:#fff6e8; color:#8a5200; display:flex; gap:8px; align-items:center; }
+  .scrn .lrn::before { content:''; width:9px; height:9px; border-radius:50%; background:#f0a23a; animation: lp 1.2s infinite; flex:none; }
+  @keyframes lp { 50% { opacity:.25; } }
+  .scrn .ok { margin:0 11px 11px; padding:9px 10px; border-radius:9px; background:#e6f5f3; color:#0b6e66; font-weight:600; }
+  .flow { display:flex; align-items:center; gap:6px; width:100%; max-width:250px; }
+  .flow .nd { flex:1; background:#fff; border:1px solid #d3dbe3; border-radius:10px; padding:8px 9px; font-size:12px; line-height:1.35; box-shadow:0 6px 16px rgba(15,30,50,.07); }
+  .flow .nd b { display:block; font-size:12.5px; color:var(--ink); } .flow .nd span { color:var(--soft); }
+  .flow .ar { flex:none; width:26px; height:2px; background:var(--teal); position:relative; }
+  .flow .ar::after { content:''; position:absolute; right:-1px; top:-4px; border:5px solid transparent; border-left-color:var(--teal); border-right:0; }
+  .tpl { display:flex; gap:5px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+  .tpl span { font-size:11px; padding:4px 8px; border-radius:999px; background:#fff; border:1px solid #d3dbe3; color:#33404e; }
+  .setnote { margin-top:26px; font-size:15px; color:var(--soft); }
+  @media (max-width:1050px){ .steps { grid-template-columns:1fr 1fr; } }
+  @media (max-width:600px){ .steps { grid-template-columns:1fr; } }
+
+  /* remote access */
+  .cloud { background:linear-gradient(180deg, #f5f8fa, #eaf1f4); }
+  .cl-split { display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:center; }
+  .cl-pic { background:#fff; border:1px solid var(--line); border-radius:22px; padding:18px; box-shadow:0 20px 50px rgba(15,30,50,.08); }
+  .cl-pic svg { width:100%; height:auto; display:block; }
+  .badge { display:inline-block; font-size:12.5px; font-weight:700; padding:5px 11px; border-radius:999px; background:#dff3f0; color:#0b6e66; margin-top:4px; }
+  .cl-own { margin-top:22px; padding:16px 18px; border-radius:14px; background:#fff; border:1px solid var(--line); font-size:15px; line-height:1.6; color:#3e4a58; }
+  .cl-own b { color:var(--ink); }
+  @media (max-width:900px){ .cl-split { grid-template-columns:1fr; gap:36px; } }
+  /* wiring examples */
+  .wtabs { display:flex; gap:8px; flex-wrap:wrap; margin:-20px 0 22px; }
+  .wtabs button { font:600 14px system-ui,"Segoe UI",sans-serif; padding:9px 16px; border-radius:999px; border:1px solid #c9d2dc; background:#fff; color:#33404e; cursor:pointer; }
+  .wtabs button.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .wcard { display:none; } .wcard.on { display:block; }
+  .wcard .wtx { margin-top:22px; } .wcard .wtx ul { display:grid; grid-template-columns:repeat(3, 1fr); gap:0 30px; }
+  .wpic { background:#fff; border:1px solid var(--line); border-radius:20px; padding:14px; }
+  .wpic svg { width:100%; height:auto; display:block; font-family:system-ui,"Segoe UI",sans-serif; }
+  .wtx h3 { font-size:22px; margin:0 0 10px; } .wtx ul { margin:0; padding:0; list-style:none; }
+  .wtx li { padding:8px 0 8px 24px; position:relative; color:#3e4a58; font-size:15.5px; line-height:1.55; }
+  .wtx li::before { content:''; position:absolute; left:2px; top:16px; width:10px; height:6px; border-left:2px solid var(--teal); border-bottom:2px solid var(--teal); transform:rotate(-45deg); }
+  .wpic .bx { fill:#fff; stroke:#9aa6b3; stroke-width:1.5; } .wpic .tx { fill:#0d1722; } .wpic .ts { fill:#566373; } .wpic .pl { fill:#33404e; font-weight:700; }
+  .wpic .pin rect { fill:#2fa36b; stroke:#1f6b48; }
+  .wpic path { fill:none; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; } .wpic .sym2 { stroke-width:4; }
+  .wpic .ring { fill:none; stroke:#14b8a6; stroke-width:4; } .wpic .lpill { fill:#0d9488; } .wpic .lpt { fill:#fff; letter-spacing:.06em; } .wpic .win { stroke:#f59e0b; }
+  .wpic .sym3 { fill:#f4f6f8; stroke:#9aa6b3; stroke-width:2; } .wpic .sym4 { fill:#fff; stroke:#33404e; stroke-width:2; }
+  .wleg { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:12px; font-size:13px; color:var(--soft); } .wleg i { display:inline-block; width:22px; height:4px; border-radius:2px; vertical-align:middle; margin-right:6px; }
+  .wpic .w24 { stroke:#dc2626; } .wpic .w0 { stroke:#1f2933; } .wpic .wpw { stroke:#7c5cd6; }
+  .wpic .wl { stroke:#8b5a2b; } .wpic .wn { stroke:#2563eb; } .wpic .wpe { stroke:#3a9d23; stroke-dasharray:10 6; }
+  .wpic .tl { fill:#8b5a2b; } .wpic .tn { fill:#2563eb; } .wpic .tpe { fill:#3a9d23; }
+  .wpic .sym circle { fill:#fff; stroke:#33404e; stroke-width:2; } .wpic .sym path, .wpic .sym2 { stroke:#33404e; stroke-width:2; }
+  .wpic .lamp { fill:#fff3c4; stroke:#e8a530; stroke-width:2.5; } .wpic .sym2 { stroke:#e8a530; }
+  .wpic .mot { fill:#eef2f5; stroke:#33404e; stroke-width:2; }
+  .wpic .strip { fill:#f4f6f8; stroke:#9aa6b3; stroke-width:1.5; } .wpic .leds rect { fill:#ffd24d; stroke:#e8a530; }
+  .wload { margin-top:30px; border:1px solid var(--line); border-radius:18px; padding:24px 26px; background:var(--bg); }
+  .wload h3 { font-size:20px; margin:0 0 16px; } .wload h3 span { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#8a5200; background:#fff6e8; border-radius:999px; padding:4px 10px; margin-left:8px; vertical-align:middle; }
+  .wl4 { display:grid; grid-template-columns:repeat(4, 1fr); gap:22px; } .wl4 b { font-size:15.5px; } .wl4 p { margin:6px 0 0; color:var(--soft); font-size:14.5px; line-height:1.55; }
+  .wbig { display:flex; align-items:baseline; gap:4px 8px; flex-wrap:wrap; margin:8px 0 2px; } .wbig span { font-size:28px; font-weight:800; color:var(--teal); letter-spacing:-.01em; } .wbig small { font-size:13px; color:var(--soft); margin-right:10px; }
+  .wlnote { margin:16px 0 0; font-size:13px; color:var(--soft); }
+  @media (max-width:1000px){ .wl4 { grid-template-columns:1fr 1fr; } } @media (max-width:600px){ .wl4 { grid-template-columns:1fr; } }  .wiring .xwarn { margin-top:30px; }
+  .whint { display:none; margin:10px 0 0; font-size:13px; color:var(--soft); text-align:center; }
+  @media (max-width:640px){ .whint { display:block; } .wpic { overflow-x:auto; -webkit-overflow-scrolling:touch; } .wpic svg { min-width:600px; } }
+  @media (max-width:900px){ .wcard .wtx ul { grid-template-columns:1fr; } .wpic { padding:10px; margin:0 -8px; } }
+  /* FAQ */
+  .faqs { background:var(--bg); }
+  .faq-split { display:grid; grid-template-columns:.8fr 1.2fr; gap:60px; align-items:start; }
+  .faq details { border-bottom:1px solid var(--line); } .faq details:first-child { border-top:1px solid var(--line); }
+  .faq summary { cursor:pointer; list-style:none; padding:18px 36px 18px 0; font-weight:600; font-size:16.5px; position:relative; }
+  .faq summary::-webkit-details-marker { display:none; }
+  .faq summary::after { content:'+'; position:absolute; right:6px; top:14px; font-size:22px; color:var(--teal); font-weight:400; transition:transform .2s; display:inline-block; line-height:1; top:18px; }
+  .faq details[open] summary::after { transform:rotate(45deg); }
+  .faq p { margin:0 0 18px; color:var(--soft); line-height:1.65; font-size:15.5px; }
+  @media (max-width:900px){ .faq-split { grid-template-columns:1fr; gap:10px; } }
+  /* contact */
+  .contact { padding-top:90px; }
+  .cbox { background:linear-gradient(120deg, #0b2a2f, #07121a 60%); color:#fff; border-radius:24px; padding:54px; }
+  .cbox h2 { font-size:clamp(28px, 3vw, 40px); margin:10px 0 12px; color:#fff; } .cbox .lead { color:#a7bccb; margin:0; max-width:640px; }
+  .cbox .kicker { color:var(--cyan); }
+  .cbtn { display:flex; gap:10px; flex-wrap:wrap; margin-top:26px; } .cbox .btn.sec { background:transparent; border-color:#2b4152; color:#dce8f0; } .cbox .btn.sec:hover { background:#13263a; }
+  .cmail { margin:18px 0 0; color:#7f93a4; font-size:14px; }
+  @media (max-width:900px){ .cbox { padding:34px 24px; } }  /* inside: two processors + watchdogs */
+  .inside { background:var(--bg); }
+  .in-pic { background:#fff; border:1px solid var(--line); border-radius:22px; padding:18px; }
+  .in-pic svg { width:100%; height:auto; display:block; font-family:system-ui,"Segoe UI",sans-serif; }
+  .in-card rect { fill:#f5f8fa; stroke:#d6dde5; stroke-width:1.5; }
+  .in-chip { fill:#1f2933; } .in-chip.l { fill:#0d9488; } .in-pins path { stroke:#9aa6b3; stroke-width:4; } .in-pins.l path { stroke:#5eead4; }
+  .in-wifi { fill:none; stroke:#fff; stroke-width:4; stroke-linecap:round; } .in-dot { fill:#fff; }
+  .in-t { font-size:34px; font-weight:800; fill:#0d1722; } .in-s { font-size:17px; fill:#566373; } .in-s.c { text-anchor:middle; }
+  .in-li text { font-size:19px; fill:#33404e; }
+  .in-line { stroke:#c9d2dc; stroke-width:3; fill:none; } .in-ecg { stroke:#dc2626; stroke-width:4; fill:none; stroke-linejoin:round; }
+  .in-beat { fill:#dc2626; } .in-arr { fill:none; stroke:#9aa6b3; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+  .in-why { display:grid; grid-template-columns:repeat(4, 1fr); gap:26px; margin-top:34px; }
+  .in-why b { font-size:16.5px; display:block; margin-bottom:6px; } .in-why p { margin:0; color:var(--soft); font-size:15px; line-height:1.6; }
+  .in-wd { margin-top:60px; } .in-wd h3 { font-size:26px; margin:0 0 10px; }
+  .in-steps { display:grid; grid-template-columns:repeat(4, 1fr); gap:18px; }
+  .in-steps > div { background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px 20px; }
+  .in-steps i { font-style:normal; display:inline-grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--teal); color:#fff; font-weight:700; font-size:14px; }
+  .in-steps b { display:block; font-size:16.5px; margin:12px 0 6px; } .in-steps p { margin:0; color:var(--soft); font-size:14.5px; line-height:1.6; }
+  .in-note { margin:20px 0 0; font-size:14.5px; color:var(--soft); }
+  @media (max-width:1000px){ .in-why, .in-steps { grid-template-columns:1fr 1fr; } }
+  @media (max-width:640px){ .in-why, .in-steps { grid-template-columns:1fr; } .in-pic { overflow-x:auto; padding:10px; } .in-pic svg { min-width:620px; } }  /* updates (OTA) */
+  .ota-split { display:grid; grid-template-columns:.85fr 1.15fr; gap:56px; align-items:center; }
+  .ota-pics { position:relative; padding-bottom:30%; }
+  .otaw { border-radius:12px; background:#fff; overflow:hidden; box-shadow:0 30px 60px -20px rgba(13,23,34,.35), 0 0 0 1px rgba(13,23,34,.08); }
+  .otaw::before { content:''; display:block; height:20px; background:#e9edf1 radial-gradient(circle at 14px 10px, #f26d5b 4px, transparent 4.5px), radial-gradient(circle at 28px 10px, #f5b940 4px, transparent 4.5px), radial-gradient(circle at 42px 10px, #4cc36a 4px, transparent 4.5px); background-repeat:no-repeat; }
+  .otaw img { display:block; width:100%; height:auto; cursor:zoom-in; }
+  #zoom { position:fixed; inset:0; z-index:50; background:rgba(7,18,26,.9); display:none; align-items:center; justify-content:center; padding:3vh 3vw; cursor:zoom-out; }
+  #zoom.on { display:flex; } #zoom img { max-width:100%; max-height:100%; border-radius:10px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+  .ota-pics .otaw:first-child { width:88%; } .ota-pics .otaw + .otaw { position:absolute; right:0; bottom:0; width:62%; }
+  @media (max-width:900px){ .ota-split { grid-template-columns:1fr; gap:34px; } .ota-pics { padding-bottom:26%; } }  /* coming next: two narrow modules in grey */
+  .coming { padding-top:40px; }
+  .cm-pic svg { width:100%; height:auto; display:block; font-family:system-ui,"Segoe UI",sans-serif; }
+  .gh .gb { fill:#e9edf1; fill-opacity:.75; stroke:#a9b3be; stroke-width:3; stroke-dasharray:12 8; }
+  .gh .gt { fill:#cfd6dd; fill-opacity:.7; } .gh .gs circle { fill:#eef1f4; stroke:#a9b3be; stroke-width:2; }
+  .gh .gw { fill:#c9d1d9; fill-opacity:.55; } .gh .gp { fill:#b3bcc6; } .gh .gw2 { fill:#9aa6b3; } .gh .gl { stroke:#e9edf1; stroke-width:4; fill:none; }
+  .gh .ga { stroke:#9aa6b3; stroke-width:9; stroke-linecap:round; fill:none; }
+  .gh .gr { fill:none; stroke:#8a96a3; stroke-width:7; stroke-linecap:round; } .gh .gd { fill:#8a96a3; }
+  .gh .gx { font-size:40px; font-weight:800; fill:#7f8b98; letter-spacing:.04em; } .gh .gy { font-size:26px; fill:#8f9aa6; }
+  .gpill { fill:#fff6e8; stroke:#f0c98a; stroke-width:2; } .gpt { font-size:22px; font-weight:700; fill:#8a5200; letter-spacing:.04em; }
+  .cm-two { display:grid; grid-template-columns:1fr 1fr; gap:30px; margin-top:26px; }
+  .cm-two b { font-size:17px; display:block; margin-bottom:6px; } .cm-two p { margin:0; color:var(--soft); font-size:15.5px; line-height:1.6; }
+  @media (max-width:700px){ .cm-two { grid-template-columns:1fr; } }  /* THEME-BEGIN (also copied into web.html by mkweb.py) */
+  /* theme switch button (next to EN | HU) */
+  .thm { width:34px; height:32px; border-radius:9px; border:1px solid #c9d2dc; background:transparent; color:#55626f; cursor:pointer; font-size:16px; line-height:1; display:grid; place-items:center; padding:0; }
+  .lang + .thm { margin-left:-18px; } @media (max-width:560px){ .lang + .thm { margin-left:0; } }
+  .thm:hover { color:var(--teal); } .thm::before { content:'☾'; } html[data-theme=dark] .thm::before { content:'☀'; }
+
+  /* ===== dark mode (html[data-theme=dark], set in the head from the saved choice or the system setting) ===== */
+  html[data-theme=dark] { color-scheme:dark; --ink:#e6edf3; --soft:#9aa8b6; --line:#233140; --bg:#0f1a24; }
+  html[data-theme=dark] body { background:#0b141c; }
+  html[data-theme=dark] header.solid { background:rgba(11,20,28,.96); }
+  html[data-theme=dark] nav a { color:#c4d0db; }
+  html[data-theme=dark] .lang, html[data-theme=dark] .thm { border-color:#34485a; } html[data-theme=dark] .lang a, html[data-theme=dark] .thm { color:#9aa8b6; }
+  html[data-theme=dark] .lang a.on { background:#e6edf3; color:#0b141c; }
+  html[data-theme=dark] .btn.sec { border-color:#34485a; background:rgba(20,32,44,.7); color:var(--ink); } html[data-theme=dark] .btn.sec:hover { background:#1a2b3a; }
+  html[data-theme=dark] #story { background: radial-gradient(ellipse at 62% 45%, #1d2a36 0%, #121d27 55%, #0b141c 100%); }
+  html[data-theme=dark] .sticky::after { background: linear-gradient(90deg, rgba(11,20,28,.94) 0%, rgba(11,20,28,.72) 30%, rgba(11,20,28,0) 48%); }
+  html[data-theme=dark] .card p { color:#b6c3cf; } html[data-theme=dark] .stats { border-top-color:#2a3a4a; } html[data-theme=dark] .dots i { background:#3d4d5d; }
+  html[data-theme=dark] .lbl span { background:#e6edf3; color:#0b141c; } html[data-theme=dark] .lbl span::after { background:#e6edf3; }
+  @media (max-width:900px){ html[data-theme=dark] .card, html[data-theme=dark] .card.hero { background:rgba(15,26,36,.95); box-shadow:0 10px 30px rgba(0,0,0,.4); } }
+  html[data-theme=dark] .feat, html[data-theme=dark] .step, html[data-theme=dark] .cl-pic, html[data-theme=dark] .cl-own { background:#111d27; }
+  html[data-theme=dark] .feat:hover { box-shadow:0 14px 36px rgba(0,0,0,.35); }
+  html[data-theme=dark] .dark, html[data-theme=dark] footer { background:#060d13; }
+  html[data-theme=dark] .way i { background:#12302d; }
+  html[data-theme=dark] .tags span { color:#c4d0db; }
+  html[data-theme=dark] .xpic img, html[data-theme=dark] .xsplit img { background: radial-gradient(ellipse at 62% 45%, #1d2a36 0%, #121d27 55%, #0b141c 100%); }
+  html[data-theme=dark] .xwarn { background:#3a1717; color:#f3c0c0; } html[data-theme=dark] .xwarn b { color:#ff8f8f; }
+  html[data-theme=dark] .sysfr { background:#0f1a24; }
+  html[data-theme=dark] .phone { box-shadow:0 30px 70px rgba(0,0,0,.5), inset 0 0 0 2px #2a3644; }
+  /* setup steps */
+  html[data-theme=dark] .step .mini svg rect[fill="#fff"] { fill:#15222e; } html[data-theme=dark] .step .mini svg [stroke="#c9d2dc"] { stroke:#34485a; }
+  html[data-theme=dark] .step .mini svg [stroke="#9aa6b3"] { stroke:#6b7b8b; } html[data-theme=dark] .step .mini svg rect[fill="#e6ebf0"] { fill:#243241; }
+  html[data-theme=dark] .step .mini svg circle[fill="#fff3c4"] { fill:#4a3c14; }
+  html[data-theme=dark] .scrn, html[data-theme=dark] .flow .nd, html[data-theme=dark] .tpl span { background:#15222e; border-color:#2a3a4a; box-shadow:none; }
+  html[data-theme=dark] .scrn .h { color:#c4d0db; border-bottom-color:#243241; } html[data-theme=dark] .scrn .r { color:#c4d0db; border-bottom-color:#1e2c38; }
+  html[data-theme=dark] .scrn .r.sel, html[data-theme=dark] .scrn .ok { background:#12302d; color:#5eead4; } html[data-theme=dark] .scrn .lrn { background:#3a2a10; color:#f6c26b; }
+  html[data-theme=dark] .tpl span { color:#c4d0db; }
+  /* remote access */
+  html[data-theme=dark] .cloud { background:linear-gradient(180deg, #0e1821, #0b141c); }
+  html[data-theme=dark] .cl-pic { box-shadow:0 20px 50px rgba(0,0,0,.35); }
+  html[data-theme=dark] .cl-pic svg path[fill="#f5f8fa"] { fill:#15222e; stroke:#34485a; } html[data-theme=dark] .cl-pic svg rect[fill="#fff"] { fill:#1b2836; }
+  html[data-theme=dark] .cl-pic svg text[fill="#0d1722"] { fill:#e6edf3; } html[data-theme=dark] .cl-pic svg [fill="#33404e"] { fill:#c4d0db; }
+  html[data-theme=dark] .cl-pic svg text[fill="#0b6e66"] { fill:#5eead4; } html[data-theme=dark] .cl-pic svg rect[stroke="#9aa6b3"] { stroke:#4b5b6b; }
+  html[data-theme=dark] #clg stop:first-child { stop-color:#12302d; } html[data-theme=dark] #clg stop:last-child { stop-color:#0f3d39; }
+  html[data-theme=dark] .cl-pic svg text[fill="#0b6e66"][font-weight="700"] { fill:#5eead4; }
+  html[data-theme=dark] .cl-pic svg g > rect[fill="#0d1722"] { fill:#e6edf3; } html[data-theme=dark] .cl-pic svg g > rect[fill="#0d1722"] + text { fill:#0b141c; }
+  html[data-theme=dark] .badge { background:#12302d; color:#5eead4; } html[data-theme=dark] .cl-own { color:#b6c3cf; }
+  html[data-theme=dark] .wtabs button { background:#111d27; border-color:#2a3a4a; color:#c4d0db; } html[data-theme=dark] .wtabs button.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+  html[data-theme=dark] .wpic { background:#111d27; } html[data-theme=dark] .wtx li { color:#b6c3cf; }
+  html[data-theme=dark] .wpic .bx { fill:#15222e; stroke:#4b5b6b; } html[data-theme=dark] .wpic .tx { fill:#e6edf3; } html[data-theme=dark] .wpic .ts { fill:#9aa8b6; } html[data-theme=dark] .wpic .pl { fill:#c4d0db; }
+  html[data-theme=dark] .wpic .w0 { stroke:#c4d0db; } html[data-theme=dark] .wpic .wl { stroke:#c08552; } html[data-theme=dark] .wpic .tl { fill:#c08552; }
+  html[data-theme=dark] .wpic .wn { stroke:#4a8ae6; } html[data-theme=dark] .wpic .tn { fill:#4a8ae6; }
+  html[data-theme=dark] .wpic .sym circle { fill:#15222e; stroke:#c4d0db; } html[data-theme=dark] .wpic .sym path { stroke:#c4d0db; }
+  html[data-theme=dark] .wpic .lamp { fill:#4a3c14; } html[data-theme=dark] .wpic .mot { fill:#1b2836; stroke:#c4d0db; } html[data-theme=dark] .wpic .strip { fill:#1b2836; stroke:#4b5b6b; }
+  html[data-theme=dark] .faqs { background:#0e1821; } html[data-theme=dark] .wload { background:#0e1821; } html[data-theme=dark] .wload h3 span { background:#3a2a10; color:#f6c26b; } html[data-theme=dark] .wpic .sym3 { fill:#1b2836; stroke:#4b5b6b; } html[data-theme=dark] .wpic .sym4 { fill:#15222e; stroke:#c4d0db; }
+  html[data-theme=dark] .inside { background:#0e1821; } html[data-theme=dark] .in-pic, html[data-theme=dark] .in-steps > div { background:#111d27; }
+  html[data-theme=dark] .in-card rect { fill:#15222e; stroke:#2a3a4a; } html[data-theme=dark] .in-t { fill:#e6edf3; } html[data-theme=dark] .in-s { fill:#9aa8b6; }
+  html[data-theme=dark] .in-li text { fill:#c4d0db; } html[data-theme=dark] .in-line { stroke:#34485a; } html[data-theme=dark] .in-chip { fill:#e6edf3; } html[data-theme=dark] .in-chip.l { fill:#0d9488; }  html[data-theme=dark] .otaw { box-shadow:0 30px 60px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06); } html[data-theme=dark] .otaw::before { background-color:#1b2836; }
+  html[data-theme=dark] .gh .gb { fill:#15222e; stroke:#4b5b6b; } html[data-theme=dark] .gh .gt { fill:#22303e; } html[data-theme=dark] .gh .gs circle { fill:#1b2836; stroke:#4b5b6b; }
+  html[data-theme=dark] .gh .gw { fill:#1e2b38; } html[data-theme=dark] .gh .gp { fill:#33465a; } html[data-theme=dark] .gh .gl { stroke:#1e2b38; }
+  html[data-theme=dark] .gh .gx { fill:#7f8fa0; } html[data-theme=dark] .gh .gy { fill:#6b7b8b; } html[data-theme=dark] .gpill { fill:#3a2a10; stroke:#7a5a20; } html[data-theme=dark] .gpt { fill:#f6c26b; }  /* THEME-END */
+  .sysfr { margin-top:8px; aspect-ratio:1600/1000; border-radius:18px; overflow:hidden; background:#f3f6f8; border:1px solid var(--line, #dde3ea); }
+  .sysfr iframe { width:100%; height:100%; border:0; display:block; }
+</style>
 </head>
 <body>
-<header class="topbar" id="topbar">
-  <a class="brand" href="index.html">AktIOme<small>lighting control module</small></a>
-  <span class="current">Home</span>
-  <button class="nav-toggle" aria-label="Menu" onclick="document.getElementById('topbar').classList.toggle('nav-open')">&#9776;</button>
-  <nav class="nav">
-    <a href="index.html" class="active">Home</a>
-    <a href="panels.html">Panels</a>
-    <a href="web-ui.html">Web interface</a>
-    <a href="downloads.html">Downloads</a>
-    <a href="hu/index.html" class="lang" hreflang="hu" lang="hu">Magyar</a>
-  </nav>
-</header>
+<header id="hdr"><div class="wrap">
+  <a class="brand" href="#">﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<radialGradient id="lbg" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#0b1a26"/><stop offset="1" stop-color="#03070c"/></radialGradient>
+<filter id="lglow" x="-20%" y="-20%" width="140%" height="140%">
+<feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b1"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b2"/>
+<feMerge><feMergeNode in="b1"/><feMergeNode in="b2"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs>
+<rect x="30" y="30" width="452" height="452" rx="70" fill="url(#lbg)"/>
+<g filter="url(#lglow)" fill="none" stroke="#6fdcfb" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+<rect x="30" y="30" width="452" height="452" rx="70" stroke-width="8"/>
+<path d="M237,104 A30,30 0 0 1 281,104 M222,90 A50,50 0 0 1 296,90 M207,76 A70,70 0 0 1 311,76"/>
 
-<main class="main"><div class="page">
+<path d="M100,234 L259,137 L422,234 M338,186 V142 H363 V200"/>
+<path d="M168,328 L174,226 L218,258 Q259,244 300,258 L344,226 L350,328"/>
+<path d="M172,384 Q259,452 346,384"/>
+<path d="M190,332 Q209,306 228,332 M290,332 Q309,306 328,332"/>
+<path d="M248,350 H270 L259,362 Z" fill="#6fdcfb"/>
+<path d="M259,362 V368 M243,368 Q251,380 259,368 Q267,380 275,368"/>
+<path d="M176,302 L92,290 M176,322 L94,326 M178,342 L118,374 M342,302 L426,290 M342,322 L424,326 M340,342 L400,374"/>
+<circle cx="80" cy="289" r="12"/><circle cx="82" cy="327" r="12"/><circle cx="108" cy="380" r="12"/>
+<circle cx="438" cy="289" r="12"/><circle cx="436" cy="327" r="12"/><circle cx="410" cy="380" r="12"/>
+</g>
+</svg>
 
-  <section class="card hero">
+<span>Akt<b>IO</b>me</span></a>
+  <nav><a href="#features">Features</a><a href="#setup">Setup</a><a href="#wiring">Wiring</a><a href="web.html">Web interface</a><a href="#cloud">Remote access</a><a href="#system">System</a><a href="#specs">Specifications</a><a href="#faq">FAQ</a></nav>
+  <div class="lang"><a class="on" href="index.html" hreflang="en" data-l="en" onclick="try{localStorage.setItem('aktLang',this.dataset.l)}catch(e){}">EN</a><a href="hu.html" hreflang="hu" data-l="hu" onclick="try{localStorage.setItem('aktLang',this.dataset.l)}catch(e){}">HU</a></div><button class="thm" type="button" onclick="aktTheme()" title="Switch light / dark mode" aria-label="Switch light / dark mode"></button>
+  <a class="btn pri" href="#contact">Contact</a>
+</div></header>
+
+<section id="story" style="--n:6">
+  <div class="sticky">
+    <div id="stage"></div>
+    <div class="card hero on" data-i="0">
+      <div class="kicker">AktIOme Controller</div>
+      <h1>Light, shutters and heating. One module on the DIN rail.</h1>
+      <p>A compact controller for the electrical cabinet. It runs wall buttons, lamps, LED strips, roller shutters and thermostats, with Wi-Fi, MQTT and a web interface built in.</p>
+      <div class="cta"><a class="btn pri" href="#features">See what it does</a><a class="btn sec" href="#system">See the whole system</a></div>
+      <div class="stats"><div><b>13</b><span>inputs</span></div><div><b>6</b><span>relays</span></div><div><b>9</b><span>PWM channels</span></div><div><b>4</b><span>buses + Wi-Fi</span></div></div>
+    </div>
+    <div class="card" data-i="1"><div class="kicker">On site</div><h2>Everything visible on the front panel</h2>
+      <p>A 128×64 display and three buttons show every device, input, sensor and bus. You can set the basics without a laptop, and six LEDs show power, network and faults at a glance.</p><div class="num">01 / 05</div></div>
+    <div class="card" data-i="2"><div class="kicker">Inputs</div><h2>13 inputs, three actions each</h2>
+      <p>The 24 V optocoupled inputs take push buttons, switches, window contacts and pulse meters. A short, long or double press can each do something different: toggle, dim, or jump to a favourite level.</p><div class="num">02 / 05</div></div>
+    <div class="card" data-i="3"><div class="kicker">Outputs</div><h2>6 relays and 9 PWM channels</h2>
+      <p>The relays switch lamps, sockets, shutter motors and heating valves. The PWM outputs drive LED strips (single colour, RGB or tunable white) with smooth fades.</p><div class="num">03 / 05</div></div>
+    <div class="card" data-i="4"><div class="kicker">Buses</div><h2>Talks to the rest of the house</h2>
+      <p>RS-485 Modbus reads energy meters, inverters and battery packs. One wire carries up to 32 DS18B20 temperature sensors, and CAN links up to 8 controllers into one system.</p><div class="num">04 / 05</div></div>
+    <div class="card" data-i="5"><div class="kicker">Connected</div><h2>Wi-Fi, web and MQTT built in</h2>
+      <p>Set up and control everything from a browser, with no cloud and no account. MQTT and Home Assistant discovery bring every device into your smart home, and both processors update over the web.</p><div class="num">05 / 05</div></div>
+    <div class="dots" id="dots"></div>
+    <div class="scrollhint" id="hint">Scroll to explore</div>
+  </div>
+</section>
+
+<section class="s" id="features"><div class="wrap">
+  <div class="shead"><div class="kicker">What it does</div><h2>The everyday jobs of a home, in one module</h2>
+    <p class="lead">It is built for lighting and shutters, plus the extras that would otherwise each need a separate device.</p></div>
+  <div class="grid3">
+    <div class="feat"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>
+      <h3>Lighting</h3><p>On / off, dimming, RGB and tunable white. Timers, stay-on, a quick level on double press and smooth fades.</p></div>
+    <div class="feat"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="4" rx="1"/><path d="M5 7v11h14V7M5 10h14M5 13h14M5 16h14"/></svg>
+      <h3>Shutters &amp; blinds</h3><p>Separate run times for each direction, position and group control. They go down at sunset and up in the morning.</p></div>
+    <div class="feat"><svg viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/></svg>
+      <h3>Heating &amp; cooling</h3><p>Up to 8 thermostats with window contacts, comfort / eco, frost protection and learned anticipation for floor heating.</p></div>
+    <div class="feat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+      <h3>Schedules, rules &amp; scenes</h3><p>Sunrise / sunset schedules and rules with conditions ("only when dark", "weekdays"). Scenes set a mood with one tap.</p></div>
+    <div class="feat"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+      <h3>Energy</h3><p>Reads inverters, battery packs and energy meters, and keeps daily, monthly and yearly history on the SD card.</p></div>
+    <div class="feat"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+      <h3>Logs &amp; alarms</h3><p>Every switching is logged with its cause: button, rule, schedule or app. Faults show on the display, the web page and the phone.</p></div>
+  </div>
+</div></section>
+
+<section class="s dark"><div class="wrap">
+  <div class="shead"><div class="kicker">Reliable by design</div><h2>Built to keep the lights on</h2></div>
+  <div class="pillars">
+    <div><b>Two processors, clear roles</b><p>The Core does the switching. The Link only serves the web page, the app and MQTT, so buttons, rules and thermostats keep working when the network is down. <a class="more" href="#inside" style="color:var(--cyan)">How it works&nbsp;→</a></p></div>
+    <div><b>Readable configuration</b><p>The whole setup is one plain-text file on the SD card. You can check it, back it up and reuse it in the next house. A form-based editor is built in.</p></div>
+    <div><b>Made for the cabinet</b><p>DIN-rail housing, screw terminals with printed labels and a 24 V DC supply. The display and the LEDs help with commissioning on site.</p></div>
+  </div>
+</div></section>
+
+<section class="s inside" id="inside"><div class="wrap">
+  <div class="shead"><div class="kicker">Inside</div><h2>Two processors, each with one job</h2>
+    <p class="lead">Inside the controller two processors work side by side. We call them Core and Link. Each does one thing, and each keeps an eye on the other.</p></div>
+  <div class="in-pic"><svg viewBox="0 0 1100 360" role="img" aria-label="Core and Link with the heartbeat between them">
+    <g class="in-card"><rect x="20" y="40" width="380" height="280" rx="22"/></g>
+    <g class="in-card"><rect x="700" y="40" width="380" height="280" rx="22"/></g>
+    <rect class="in-chip" x="50" y="70" width="64" height="64" rx="10"/><g class="in-pins"><path d="M62 70v-10M78 70v-10M94 70v-10M62 144v-10M78 144v-10M94 144v-10M50 86h-10M50 102h-10M50 118h-10M114 86h10M114 102h10M114 118h10"/></g>
+    <text class="in-t" x="140" y="98">Core</text><text class="in-s" x="140" y="124">the switching brain</text>
+    <g class="in-li"><text x="50" y="180">● wall buttons and inputs</text><text x="50" y="212">● relays, dimmers, shutters</text><text x="50" y="244">● rules, schedules, thermostats</text><text x="50" y="276">● display, SD card, its own clock</text></g>
+    <rect class="in-chip l" x="730" y="70" width="64" height="64" rx="10"/><g class="in-pins l"><path d="M742 70v-10M758 70v-10M774 70v-10M742 144v-10M758 144v-10M774 144v-10M730 86h-10M730 102h-10M730 118h-10M794 86h10M794 102h10M794 118h10"/></g>
+    <path class="in-wifi" d="M752 96a14 14 0 0 1 20 0M746 90a22 22 0 0 1 32 0"/><circle cx="762" cy="103" r="3" class="in-dot"/>
+    <text class="in-t" x="820" y="98">Link</text><text class="in-s" x="820" y="124">the connection to the world</text>
+    <g class="in-li"><text x="730" y="180">● Wi-Fi and the web pages</text><text x="730" y="212">● phone app and alerts</text><text x="730" y="244">● MQTT and Home Assistant</text><text x="730" y="276">● time, updates for both</text></g>
+    <path class="in-line" d="M400 120H700"/>
+    <path class="in-ecg" d="M400 120H500l12-26 14 52 14-46 10 20H700"/>
+    <circle class="in-beat" r="7"><animateMotion dur="1s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#in-hb"/></animateMotion></circle>
+    <path id="in-hb" d="M400 120H700" fill="none" stroke="none"/>
+    <text class="in-s c" x="550" y="176">heartbeat every second</text>
+    <path class="in-line" d="M400 240H700"/>
+    <text class="in-s c" x="550" y="226">commands and states</text>
+    <path class="in-arr" d="M690 232l10 8-10 8M410 232l-10 8 10 8"/>
+  </svg></div>
+
+  <div class="in-why">
+    <div><b>The lights never wait for the network</b><p>If the Wi-Fi drops, the router restarts or the Link gets an update, the wall buttons, rules and thermostats keep working, because the Core does not depend on the network at all.</p></div>
+    <div><b>The internet side cannot switch directly</b><p>The Link only asks the Core to do something. The Core decides and switches, using the same rules as for a wall button.</p></div>
+    <div><b>The right chip for each job</b><p>The Core reacts in milliseconds and never stops for long. The Link is made for Wi-Fi, encryption and web pages. Neither has to do the other's work.</p></div>
+    <div><b>Updates without darkness</b><p>New software for both comes over the web. While the Link updates, the house keeps running on the Core.</p></div>
+  </div>
+
+  <div class="in-wd">
+    <h3>The watchdogs: what happens if something hangs</h3>
+    <p class="lead" style="margin:0 0 22px">A watchdog is a guard that needs a regular “I'm alive” sign. If the sign stops, it restarts the part that stopped. There are several of them, and they are built so that a fault does not reach the lights.</p>
+    <div class="in-steps">
+      <div><i>1</i><b>The Core guards itself</b><p>An independent timer inside the chip expects a sign from every important part of the program twice a second. If one of them hangs, the Core restarts in about 2 seconds. The lights stay as they were; a moving shutter stops. The display and the Errors page tell what happened and where.</p></div>
+      <div><i>2</i><b>The Core guards the Link</b><p>The Link sends a heartbeat every second on its own wire. After 10 seconds without one the Core restarts the Link, at most 3 times in a row; then it reports an error. Planned restarts, like an update, are announced first, so they cause no alarm.</p></div>
+      <div><i>3</i><b>The Link guards the Core</b><p>The Link asks the Core regularly whether it is fine. If it gets no answer, it shows “Controller not responding” on the web page, in the app and in Home Assistant. It never restarts the Core on its own: the Core is in charge of the house.</p></div>
+      <div><i>4</i><b>The Link guards the network</b><p>If the Wi-Fi or the router stops answering, the Link reconnects. If the network is still gone after 5 minutes, it restarts itself. Meanwhile the house works as usual.</p></div>
+    </div>
+    <p class="in-note">No restart loops: if the Core had to restart 3 times within 10 minutes, it starts the next time from scratch. Every restart and its reason is written to the log and sent over MQTT, so you can get a notification about it.</p>
+  </div>
+</div></section>
+
+<section class="s" id="updates"><div class="wrap ota-split">
+  <div>
+    <div class="shead" style="margin-bottom:22px"><div class="kicker">Updates</div><h2>New features come over the web</h2>
+      <p class="lead">The module checks aktiome.com and tells you on its update page when there is new firmware. One click updates both processors, and your settings stay.</p></div>
+    <div class="ways">
+      <div class="way"><i><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg></i><div><b>It tells you when there is something new</b><p>The update page shows the new versions of the Link and the Core and what is new in them.</p></div></div>
+      <div class="way"><i><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></i><div><b>One click for both</b><p>First the Link, then the Core. Every step and its progress are shown on the page.</p></div></div>
+      <div class="way"><i><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><div><b>Safe if something goes wrong</b><p>An interrupted or damaged download is never installed, the running version stays. The Core has a built-in loader, so it can always be updated again.</p></div></div>
+      <div class="way"><i><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg></i><div><b>What you notice</b><p>While the Link updates, everything works as usual. While the Core is written, the wall buttons pause for about half a minute; after the restart every device starts as set for it.</p></div></div>
+    </div>
+    <p class="appnote">No internet at the installation? A firmware file can also be uploaded by hand from the same page.</p>
+  </div>
+  <div class="ota-pics">
+    <div class="otaw"><img src="r_web/ota_avail.webp" width="2160" height="1236" alt="Update page: new firmware available for the Wi-Fi module and the controller" loading="lazy"></div>
+    <div class="otaw"><img src="r_web/ota_busy.webp" width="2160" height="1236" alt="Update page while the controller is being updated" loading="lazy"></div>
+  </div>
+</div></section>
+<section class="s" id="setup"><div class="wrap">
+  <div class="shead"><div class="kicker">Setup</div><h2>From the box to a working house in four steps</h2>
+    <p class="lead">No programming. Everything is set up in the browser, and the controller checks every change before it saves it.</p></div>
+  <div class="steps">
+    <div class="step"><div class="mini"><svg viewBox="0 0 220 140" aria-hidden="true">
+        <rect x="10" y="22" width="200" height="54" rx="8" fill="#fff" stroke="#c9d2dc"/>
+        <g font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#566373" text-anchor="middle">
+          <text x="34" y="38">I1</text><text x="62" y="38">I2</text><text x="90" y="38">I5</text><text x="118" y="38">COM</text><text x="158" y="38">R1</text><text x="186" y="38">R2</text></g>
+        <g fill="#2fa36b"><rect x="24" y="46" width="20" height="20" rx="3"/><rect x="52" y="46" width="20" height="20" rx="3"/><rect x="80" y="46" width="20" height="20" rx="3"/><rect x="108" y="46" width="20" height="20" rx="3"/><rect x="148" y="46" width="20" height="20" rx="3"/><rect x="176" y="46" width="20" height="20" rx="3"/></g>
+        <g fill="#1f6b48"><circle cx="34" cy="56" r="4"/><circle cx="62" cy="56" r="4"/><circle cx="90" cy="56" r="4"/><circle cx="118" cy="56" r="4"/><circle cx="158" cy="56" r="4"/><circle cx="186" cy="56" r="4"/></g>
+        <path d="M90 60v34h-34" stroke="#0d9488" stroke-width="2.4" fill="none"/>
+        <rect x="26" y="84" width="30" height="40" rx="5" fill="#fff" stroke="#9aa6b3" stroke-width="1.6"/><rect x="34" y="96" width="14" height="16" rx="3" fill="#e6ebf0" stroke="#9aa6b3"/>
+        <path d="M158 60v40" stroke="#e8a530" stroke-width="2.4" fill="none"/>
+        <circle cx="158" cy="112" r="12" fill="#fff3c4" stroke="#e8a530" stroke-width="1.6"/><path d="M152 112h12M158 106v12" stroke="#e8a530" stroke-width="1.4" transform="rotate(45 158 112)"/>
+        <text x="72" y="134" font-size="11" fill="#566373" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif">push button</text>
+        <text x="158" y="138" font-size="11" fill="#566373" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif">lamp</text>
+      </svg></div>
+      <div class="tx"><div class="n">01</div><h3>Wire it</h3><p>Push buttons on the 24 V inputs, lamps and motors on the relays, LED strips on the PWM outputs. Every terminal is labelled on the housing.</p></div></div>
+    <div class="step"><div class="mini"><div class="scrn"><div class="h">Wi-Fi <small>on the phone</small></div>
+        <div class="r sel">📶 AktIOme-7E41A2<i>setup</i></div><div class="r">📶 Home network<i>🔒</i></div><div class="r">📶 Neighbour<i>🔒</i></div></div></div>
+      <div class="tx"><div class="n">02</div><h3>Join the Wi-Fi</h3><p>The module opens its own setup network. Pick your home Wi-Fi on the phone, and the module appears at aktiome-7e41a2.local.</p></div></div>
+    <div class="step"><div class="mini"><div class="scrn"><div class="h">Hall light <small>Input</small></div>
+        <div class="lrn">Press the wall button…</div><div class="ok">✓ Input I5 found</div></div></div>
+      <div class="tx"><div class="n">03</div><h3>Teach the buttons</h3><p>Add a lamp, tap Learn and press its wall button. The controller finds the input by itself, so you need no wiring list.</p></div></div>
+    <div class="step"><div class="mini"><div style="width:100%"><div class="flow"><div class="nd"><b>Button I5</b><span>double press</span></div><div class="ar"></div><div class="nd"><b>All lights</b><span>off</span></div></div>
+        <div class="tpl"><span>All lights off</span><span>Shutters down at dusk</span><span>Leaving home</span></div></div></div>
+      <div class="tx"><div class="n">04</div><h3>Add rules and scenes</h3><p>Start from ready examples such as “All lights off” or “Shutters down at dusk”, or connect your own in the flow editor.</p></div></div>
+  </div>
+  <p class="setnote">The whole setup is saved as one text file on the SD card, so the next house can start from a copy.</p>
+</div></section>
+
+<section class="s wiring" id="wiring"><div class="wrap">
+  <div class="shead"><div class="kicker">Wiring</div><h2>Typical wiring, step by step</h2>
+    <p class="lead">Three examples that cover most of a house. Every terminal is labelled on the housing, so the drawings and the device match.</p></div>
+  <div class="wtabs" role="tablist">
+    <button class="on" type="button" data-w="0">Push button and lamp</button><button type="button" data-w="1">Roller shutter motor</button><button type="button" data-w="2">LED strip</button>
+  </div>
+  <div class="wcards">
+  <div class="wcard on" data-w="0">
+    <div class="wpic"><svg viewBox="0 0 1400 980" role="img" aria-label="Wiring of a push button and a lamp"><image href="r_wire/ctrl_top.webp" x="175" y="190" width="1040" height="600"/><rect class="bx" x="30" y="20" width="180" height="150" rx="16"/><circle class="lamp" cx="120" cy="72" r="30"/><path class="sym2" d="M99 51 141 93M141 51 99 93"/><text class="tx" x="120" y="140" font-size="26" text-anchor="middle" font-weight="700">lamp</text><rect class="bx" x="560" y="20" width="200" height="120" rx="16"/><text class="tx" x="670" y="94" font-size="26" text-anchor="middle" font-weight="700">230 V ~</text><text class="tn" x="574" y="63" font-size="24" text-anchor="start" font-weight="700">N</text><text class="tl" x="574" y="103" font-size="24" text-anchor="start" font-weight="700">L</text><path class="wn" d="M560 55H210"/><path class="wl" d="M274.3 245.7V95H560"/><path class="wl" d="M242.7 245.7V130H210"/><rect class="bx" x="150" y="860" width="180" height="110" rx="16"/><rect class="sym3" x="205" y="878" width="70" height="56" rx="8"/><rect class="sym4" x="225" y="890" width="30" height="32" rx="4"/><text class="ts" x="240" y="958" font-size="22" text-anchor="middle">push button</text><rect class="bx" x="1000" y="860" width="300" height="110" rx="16"/><text class="tx" x="1150" y="912" font-size="28" text-anchor="middle" font-weight="700">24 V DC</text><text class="ts" x="1150" y="946" font-size="22" text-anchor="middle">power supply</text><text class="tx" x="1068.3" y="884" font-size="24" text-anchor="end" font-weight="700">+</text><text class="tx" x="1131.7" y="884" font-size="24" text-anchor="end" font-weight="700">−</text><path class="w24" d="M1082.3 733.6V860"/><path class="w0" d="M1145.7 733.6V860"/><path class="w0" d="M1177.7 733.6V860"/><path class="win" d="M239 733.6V860"/><path class="w0" d="M710 733.6V895H1000"/><path class="w24" d="M330 945H1000"/><circle class="ring" cx="242.7" cy="245.7" r="13"/><circle class="ring" cx="274.3" cy="245.7" r="13"/><circle class="ring" cx="239" cy="733.6" r="13"/><circle class="ring" cx="710" cy="733.6" r="13"/><circle class="ring" cx="1082.3" cy="733.6" r="13"/><circle class="ring" cx="1145.7" cy="733.6" r="13"/><circle class="ring" cx="1177.7" cy="733.6" r="13"/></svg></div>
+    <div class="wtx"><h3>Push button and lamp</h3>
+      <ul><li>The push button switches +24 V onto an input (I1). COM is the common point of the inputs, it goes to 0 V of the supply. Both GND terminals of the controller go to 0 V as well.</li>
+        <li>The relay switches the line (L) of the lamp: L to C, the lamp to NO, its neutral (N) straight to the lamp.</li>
+        <li>Short press, long press and double press can each do something else. Several buttons can switch the same lamp.</li></ul></div>
+  </div>
+  <div class="wcard" data-w="1">
+    <div class="wpic"><svg viewBox="0 0 1400 980" role="img" aria-label="Wiring of a roller shutter motor with interlock"><image href="r_wire/ctrl_top.webp" x="175" y="190" width="1040" height="600"/><rect class="bx" x="20" y="15" width="200" height="150" rx="16"/><text class="tx" x="120" y="58" font-size="26" text-anchor="middle" font-weight="700">230 V ~</text><text class="tpe" x="212" y="52" font-size="22" text-anchor="end" font-weight="700">PE</text><text class="tn" x="212" y="84" font-size="22" text-anchor="end" font-weight="700">N</text><text class="tl" x="212" y="118" font-size="22" text-anchor="end" font-weight="700">L</text><rect class="bx" x="760" y="15" width="250" height="195" rx="16"/><circle class="mot" cx="935" cy="105" r="38"/><text class="tx" x="935" y="115" font-size="32" text-anchor="middle" font-weight="700">M</text><text class="tx" x="885" y="192" font-size="26" text-anchor="middle" font-weight="700">motor</text><text class="ts" x="770" y="54" font-size="20" text-anchor="start">PE</text><text class="ts" x="770" y="84" font-size="20" text-anchor="start">N</text><text class="ts" x="770" y="138" font-size="20" text-anchor="start">▲ up</text><text class="ts" x="770" y="178" font-size="20" text-anchor="start">▼ down</text><path class="wpe" d="M220 45H760"/><path class="wn" d="M220 75H760"/><path class="wl" d="M220 110H369.3V245.7"/><path class="wl" d="M337.7 245.7V130H361.3a8 8 0 0 1 16 0H760"/><path class="wl" d="M432.7 245.7V170H760"/><path class="wl" d="M401 245.7V212H424.7a8 8 0 0 1 16 0H465V245.7"/><rect class="lpill" x="484" y="178" width="132" height="32" rx="16"/><text class="lpt" x="550" y="200" font-size="20" text-anchor="middle" font-weight="700">interlock</text><rect class="bx" x="1000" y="860" width="300" height="110" rx="16"/><text class="tx" x="1150" y="912" font-size="28" text-anchor="middle" font-weight="700">24 V DC</text><text class="ts" x="1150" y="946" font-size="22" text-anchor="middle">power supply</text><text class="tx" x="1068.3" y="884" font-size="24" text-anchor="end" font-weight="700">+</text><text class="tx" x="1131.7" y="884" font-size="24" text-anchor="end" font-weight="700">−</text><path class="w24" d="M1082.3 733.6V860"/><path class="w0" d="M1145.7 733.6V860"/><path class="w0" d="M1177.7 733.6V860"/><circle class="ring" cx="337.7" cy="245.7" r="13"/><circle class="ring" cx="369.3" cy="245.7" r="13"/><circle class="ring" cx="401" cy="245.7" r="13"/><circle class="ring" cx="432.7" cy="245.7" r="13"/><circle class="ring" cx="465" cy="245.7" r="13"/><circle class="ring" cx="1082.3" cy="733.6" r="13"/><circle class="ring" cx="1145.7" cy="733.6" r="13"/><circle class="ring" cx="1177.7" cy="733.6" r="13"/></svg></div>
+    <div class="wtx"><h3>Roller shutter motor</h3>
+      <ul><li>Two relays per motor: one for up, one for down. The controller never switches both on and waits before changing direction.</li>
+        <li>Recommended: take the down relay's C from the NC contact of the up relay. Then the two directions can never get power at the same time, even by a wiring or relay fault.</li>
+        <li>The run times up and down are set separately, so the position is known, and the shutters can follow sunrise and sunset.</li></ul></div>
+  </div>
+  <div class="wcard" data-w="2">
+    <div class="wpic"><svg viewBox="0 0 1400 980" role="img" aria-label="Wiring of an LED strip on a PWM output"><image href="r_wire/ctrl_top.webp" x="175" y="190" width="1040" height="600"/><rect class="bx" x="940" y="20" width="400" height="130" rx="16"/><rect class="strip" x="975" y="58" width="330" height="44" rx="6"/><g class="leds"><rect x="990" y="70" width="20" height="20" rx="3"/><rect x="1030" y="70" width="20" height="20" rx="3"/><rect x="1070" y="70" width="20" height="20" rx="3"/><rect x="1110" y="70" width="20" height="20" rx="3"/><rect x="1150" y="70" width="20" height="20" rx="3"/><rect x="1190" y="70" width="20" height="20" rx="3"/><rect x="1230" y="70" width="20" height="20" rx="3"/><rect x="1270" y="70" width="20" height="20" rx="3"/></g><text class="ts" x="1140" y="132" font-size="22" text-anchor="middle">24 V LED strip</text><text class="tx" x="962" y="92" font-size="26" text-anchor="middle" font-weight="700">−</text><text class="tx" x="1322" y="92" font-size="26" text-anchor="middle" font-weight="700">+</text><path class="wpw" d="M918.3 245.7V80H940"/><rect class="bx" x="1000" y="860" width="300" height="110" rx="16"/><text class="tx" x="1150" y="912" font-size="28" text-anchor="middle" font-weight="700">24 V DC</text><text class="ts" x="1150" y="946" font-size="22" text-anchor="middle">power supply</text><text class="tx" x="1068.3" y="884" font-size="24" text-anchor="end" font-weight="700">+</text><text class="tx" x="1131.7" y="884" font-size="24" text-anchor="end" font-weight="700">−</text><path class="w24" d="M1082.3 733.6V860"/><path class="w0" d="M1145.7 733.6V860"/><path class="w0" d="M1177.7 733.6V860"/><path class="w24" d="M1300 915H1372V80H1340"/><circle class="ring" cx="918.3" cy="245.7" r="13"/><circle class="ring" cx="1082.3" cy="733.6" r="13"/><circle class="ring" cx="1145.7" cy="733.6" r="13"/><circle class="ring" cx="1177.7" cy="733.6" r="13"/></svg></div>
+    <div class="wtx"><h3>LED strip</h3>
+      <ul><li>The PWM output switches the minus side of the strip: + of the strip to +24 V, − of the strip to the PWM output.</li>
+        <li>RGB and tunable white strips use three or two PWM outputs with one common +24 V.</li><li>At most 4 A per PWM output and 12 A for all PWM outputs together. A bigger strip goes to several outputs or behind an LED amplifier.</li>
+        <li>Connect both GND terminals of the controller to 0 V of the supply: the current of the strips flows back through them. A separate LED supply needs its 0 V connected there too. Size the supply for the whole strip.</li></ul></div>
+  </div>
+  </div>
+  <div class="wleg"><span><i style="background:#8b5a2b"></i>L phase</span><span><i style="background:#2563eb"></i>N neutral</span><span><i style="background:repeating-linear-gradient(90deg,#3a9d23 0 8px,transparent 8px 12px)"></i>PE earth</span><span><i style="background:#dc2626"></i>+24 V</span><span><i style="background:#1f2933"></i>0 V</span><span><i style="background:#f59e0b"></i>input</span><span><i style="background:#7c5cd6"></i>PWM (switched −)</span></div>
+  <div class="wload"><h3>Load ratings <span>preliminary</span></h3>
+    <div class="wl4">
+      <div><b>Relay outputs</b><div class="wbig"><span>5 A</span><small>per relay</small></div><p>Up to 5 A per relay at 230 V AC with a resistive load. The relay itself is rated 10 A; the 5 A comes from the copper of the board. LED drivers and motors draw a high inrush current: keep them lower, or switch a contactor.</p></div>
+      <div><b>PWM outputs</b><div class="wbig"><span>4 A</span><small>per channel</small><span>12 A</span><small>all together</small></div><p>Up to 4 A per channel continuously, 12 A for all channels together, at 12–24 V DC (not more than 24 V). Connect both GND terminals. For bigger strips put an LED amplifier (PWM repeater) after the output.</p></div>
+      <div><b>Inputs</b><div class="wbig"><span>7 mA</span><small>per input</small></div><p>24 V DC, about 7 mA per input. Push buttons, switches, window contacts and pulse outputs (S0) can be connected.</p></div>
+      <div><b>Screw terminals</b><div class="wbig"><span>1.5 mm²</span><small>max. wire</small></div><p>Wires from 0.2 to 1.5 mm². The terminals carry more current than the outputs above, so they are not the limit.</p></div>
+    </div>
+    <p class="wlnote">Values estimated from the circuit and board design. They will be confirmed by measurement and published in the datasheet.</p></div>  <p class="whint">← Swipe the drawing sideways to see all of it →</p>
+  <div class="xwarn"><span>⚠</span><span><b>Only a qualified electrician may connect 230 V.</b> These are preliminary drawings; the final wiring and the load ratings will be in the datasheet.</span></div>
+</div></section>
+
+
+<section class="s" id="control"><div class="wrap split">
+  <div>
+    <div class="shead" style="margin-bottom:26px"><div class="kicker">Control</div><h2>Control it your way</h2>
+      <p class="lead">The wall buttons stay the main way to control the house. Everything else is an extra.</p></div>
+    <div class="ways">
+      <div class="way"><i><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 8v4"/></svg></i><div><b>Wall buttons</b><p>Ordinary push buttons and switches on 24 V. Short, long and double press, groups and scenes.</p></div></div>
+      <div class="way"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/></svg></i><div><b>Web interface</b><p>A control page, a wall-display mode and the full configuration in any browser on your network. <a class="more" href="web.html">See the pages&nbsp;→</a></p></div></div>
+      <div class="way"><i><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></i><div><b>Android app</b><p>Widgets, quick tiles and notifications. It also works away from home over MQTT.</p></div></div>
+      <div class="way"><i><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h14V10"/><circle cx="12" cy="14" r="2"/></svg></i><div><b>Home Assistant &amp; MQTT</b><p>With automatic discovery, lights, shutters, climate and sensors appear on their own.</p></div></div>
+    </div>
+  </div>
+  <div class="phone"><div class="scr">
+    <div class="top"><span>20:41</span><span>AktIOme</span></div>
+    <h4>Ground floor</h4>
+    <div class="chips"><span class="on">Kitchen</span><span>Living room</span><span>Hall</span></div>
+    <div class="list">
+      <div class="row"><div class="ic lit">💡</div><div class="nm">Ceiling lamp<small>On</small></div><span class="sw on"></span></div>
+      <div class="row"><div class="ic lit">▭</div><div class="nm">Counter LED<small>40 % · warm white</small><div class="bar"><i style="width:40%"></i></div></div><span class="sw on"></span></div>
+      <div class="row"><div class="ic">▤</div><div class="nm">Shutter<small>62 % closed</small></div><div class="sh"><b>▲</b><b>■</b><b>▼</b></div></div>
+      <div class="row"><div class="ic">◫</div><div class="nm">Window<small>Closed</small></div></div>
+    </div>
+    <div class="thc"><div><small>Floor heating</small><b>21.4°</b><small>→ 21.5° · heating</small></div><div><small>Outside</small><b>3.1°</b><small>DS18B20</small></div></div>
+    <div class="scn"><span>🏠 Welcome</span><span>🎬 Movie</span><span>🚪 Leaving</span></div>
+  </div></div>
+</div>
+<div class="wrap">
+  <div class="apph"><div class="kicker">Android app</div><h3>The app at a glance</h3></div>
+  <div class="apps">
+    <div><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><b>Finds the module</b><p>It finds every module on the home Wi-Fi by itself.</p></div>
+    <div><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"/></svg><b>Away from home</b><p>Through AktIOme Cloud or your own MQTT broker, without a VPN.</p></div>
+    <div><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg><b>Instant alerts</b><p>Errors, open windows, heating faults. Acknowledge them from the alert.</p></div>
+    <div><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><b>Widgets and tiles</b><p>Home-screen buttons, quick tiles and lock-screen buttons.</p></div>
+    <div><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-6"/></svg><b>Energy and temperature</b><p>Day, month and year charts from the module's SD card.</p></div>
+    <div><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6M12 17v4"/></svg><b>Wall display</b><p>A spare tablet becomes a fixed control panel on the wall.</p></div>
+    <div><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><b>Arriving and leaving</b><p>Actions when you come home, and a reminder when lights are still on.</p></div>
+    <div><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 4 2 7M19 4l3 3"/></svg><b>Wake-up and away mode</b><p>Light that brightens before your alarm, random lights while you are on holiday.</p></div>
+  </div>
+  <p class="appnote">The control page also works in any browser. On an iPhone, add it to the home screen. <a class="more" href="web.html">See every page of the web interface&nbsp;→</a></p>
+</div></section>
+
+<section class="s cloud" id="cloud"><div class="wrap cl-split">
+  <div>
+    <div class="shead" style="margin-bottom:22px"><div class="kicker">Remote access</div><h2>Your house, from anywhere</h2>
+      <p class="lead">At home the controller needs no internet and no account. For control and alerts away from home, add AktIOme Cloud. You need no VPN and no port forwarding, and nothing changes on your router.</p>
+      <span class="badge">Optional subscription</span></div>
+    <div class="ways">
+      <div class="way"><i><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM14 14h2v2h-2z"/></svg></i><div><b>Ready in minutes</b><p>You get a setup sheet: enter five values on the module's Home page, then scan one QR code with the phone.</p></div></div>
+      <div class="way"><i><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><div><b>Encrypted and separate</b><p>TLS all the way, and a password of its own for every module and every app. Nobody else can see or switch your devices.</p></div></div>
+      <div class="way"><i><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h14V10"/><path d="m9 15 2 2 4-4"/></svg></i><div><b>The house never depends on it</b><p>If the internet is down or the subscription ends, buttons, rules, schedules and the local web keep working. Only remote access and alerts stop.</p></div></div>
+    </div>
+    <div class="cl-own"><b>Prefer your own server?</b> Any MQTT broker works as well, for example the one in Home Assistant, free and without a subscription.</div>
+  </div>
+  <div class="cl-pic"><svg viewBox="16 70 486 330" role="img" aria-label="Module at home, encrypted link to AktIOme Cloud, phone away from home">
+    <defs><linearGradient id="clg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e6f5f3"/><stop offset="1" stop-color="#cfeeea"/></linearGradient></defs>
+    <g font-family="system-ui,Segoe UI,sans-serif">
+      <!-- home -->
+      <path d="M30 150 120 82l90 68v170H30z" fill="#f5f8fa" stroke="#c9d2dc" stroke-width="2"/>
+      <text x="120" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#0d1722">Home</text>
+      <rect x="62" y="160" width="116" height="64" rx="8" fill="#fff" stroke="#9aa6b3" stroke-width="1.5"/>
+      <rect x="72" y="170" width="40" height="22" rx="3" fill="#0b1720"/><text x="92" y="185" text-anchor="middle" font-size="8.5" fill="#6fdcfb" font-family="ui-monospace,Consolas,monospace">7E41A2</text>
+      <g fill="#2fa36b"><rect x="120" y="172" width="10" height="10" rx="2"/><rect x="134" y="172" width="10" height="10" rx="2"/><rect x="148" y="172" width="10" height="10" rx="2"/><rect x="162" y="172" width="10" height="10" rx="2"/></g>
+      <text x="120" y="214" text-anchor="middle" font-size="11.5" fill="#566373">AktIOme module</text>
+      <g font-size="12.5" fill="#33404e"><text x="52" y="248">💡 Lights</text><text x="52" y="268">▤ Shutters</text><text x="52" y="288">🌡 Heating</text></g>
+      <text x="120" y="310" text-anchor="middle" font-size="11" fill="#0b6e66" font-weight="600">works offline</text>
+      <!-- cloud -->
+      <path d="M298 130a32 32 0 0 1 60-14 26 26 0 0 1 44 22 22 22 0 0 1-6 44H304a26 26 0 0 1-6-52z" fill="url(#clg)" stroke="#0d9488" stroke-width="2"/>
+      <text x="350" y="165" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0b6e66">AktIOme Cloud</text>
+      <!-- links -->
+      <path id="cl1" d="M178 192 C230 192 250 160 300 160" fill="none" stroke="#0d9488" stroke-width="2.4" stroke-dasharray="6 6"/>
+      <path id="cl2" d="M380 182 C390 230 400 240 412 262" fill="none" stroke="#0d9488" stroke-width="2.4" stroke-dasharray="6 6"/>
+      <g transform="translate(222 150)"><rect x="-27" y="-13" width="54" height="22" rx="11" fill="#0d1722"/><text y="2.5" text-anchor="middle" font-size="10.5" fill="#fff" font-weight="700">🔒 TLS</text></g>
+      <circle r="5" fill="#14b8a6"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#cl1"/></animateMotion></circle>
+      <circle r="5" fill="#14b8a6"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#cl1"/></animateMotion></circle>
+      <circle r="5" fill="#14b8a6"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#cl2"/></animateMotion></circle>
+      <!-- phone -->
+      <rect x="360" y="252" width="128" height="140" rx="18" fill="#0f1620"/><rect x="368" y="262" width="112" height="122" rx="12" fill="#0b1118"/>
+      <rect x="374" y="270" width="100" height="40" rx="9" fill="#1f2a37"/>
+      <text x="382" y="286" font-size="10" fill="#ffd08a" font-weight="700">⚠ Window open</text><text x="382" y="301" font-size="9.5" fill="#9fb0c0">Living room · heating</text>
+      <rect x="374" y="318" width="100" height="26" rx="8" fill="#151e29"/><text x="382" y="335" font-size="10" fill="#e6edf5">💡 Hall light</text>
+      <rect x="448" y="324" width="20" height="14" rx="7" fill="#0f9d8f"/><circle cx="461" cy="331" r="5" fill="#fff"/>
+      <rect x="374" y="350" width="100" height="26" rx="8" fill="#151e29"/><text x="382" y="367" font-size="10" fill="#e6edf5">▤ Shutters ▼</text>
+      <text x="350" y="388" text-anchor="end" font-size="12" fill="#566373">away from home</text>
+    </g>
+  </svg></div>
+</div></section>
+
+<section class="s" id="extio"><div class="wrap">
+  <div class="shead"><div class="kicker">EXTIO expansion</div><h2>Need more I/O? Add an EXTIO module</h2>
+    <p class="lead">The EXTIO module sits right next to the controller on the DIN rail, in the same housing. The signals pass through the bus connector of the housing, so there is no cable to wire between them.</p></div>
+  <div class="xpic"><img src="r_pair/view0.webp" alt="AktIOme controller with an EXTIO module next to it" loading="lazy" width="2400" height="1600"></div>
+  <div class="xsplit">
+    <img src="r_ext/view6.webp" alt="EXTIO module with the cover open: 9 relays and the DIP address switch" loading="lazy" width="2400" height="1600">
     <div>
-      <div class="eyebrow">Smart home &middot; MQTT &middot; Lighting</div>
-      <h1 class="big">A small PLC-like module for lighting control</h1>
-      <p class="lead">AktIOme switches and dims the lights of a home and connects them to your smart home system over MQTT.
-        An STM32 does the real-time control, an ESP32 gives it WiFi, MQTT and a web interface for configuration.</p>
-      <div class="cta">
-        <a class="btn" href="panels.html">See the panels</a>
-        <a class="btn btn-secondary" href="web-ui.html">Tour the web interface</a>
-      </div>
+      <h3 style="font-size:24px">Set the address, and it is there</h3>
+      <p class="lead" style="margin:12px 0 0">Choose the address on the DIP switch under the cover. The controller finds the module, and its inputs and outputs appear on the web as one more board.</p>
+      <div class="xcap">Each EXTIO module</div>
+      <div class="xnums"><div><b>+13</b><span>inputs 24 V</span></div><div><b>+9</b><span>relays</span></div><div><b>+9</b><span>PWM channels</span></div></div>
+      <div class="xcap">With 4 EXTIO modules, in total</div>
+      <div class="xnums tot"><div><b>65</b><span>inputs</span></div><div><b>42</b><span>relays</span></div><div><b>45</b><span>PWM channels</span></div></div>
+      <div class="xwarn"><span>⚠</span><span><b>Always connect GND.</b> Every EXTIO module has its own 24 V supply terminal. Without its GND wire the current flows through the controller.</span></div>
     </div>
-    <div class="ph"><div><b>Product photo</b>assembled module (both boards)</div></div>
-  </section>
-
-  <div class="cols3">
-    <div class="card feat"><div class="ico">&#9881;</div><div>
-      <h3>Real control on the STM32</h3>
-      <p>Outputs, inputs, timers and channel logic run on an STM32 microcontroller. The channel configuration is stored on an SD card.</p>
-    </div></div>
-    <div class="card feat"><div class="ico">&#8645;</div><div>
-      <h3>MQTT integration</h3>
-      <p>Every module publishes its states and listens for commands under its own topic. TLS is supported for cloud brokers.</p>
-    </div></div>
-    <div class="card feat"><div class="ico">&#9783;</div><div>
-      <h3>Web configuration</h3>
-      <p>Channels, MQTT, ambient LEDs and firmware updates are set up in the browser &ndash; no app or cloud account needed.</p>
-    </div></div>
   </div>
+</div></section>
 
-  <section class="card">
-    <h1>How it fits together</h1>
-    <div class="flow">
-      <div class="node"><b>Smart home</b><small>MQTT broker, home automation software, phone or PC browser</small></div>
-      <div class="arrow"><em>&#8644;</em>WiFi<br>MQTT &middot; HTTP</div>
-      <div class="node key"><b>ESP32 board</b><small>WiFi, MQTT client, web interface, firmware updates for both chips</small></div>
-      <div class="arrow"><em>&#8644;</em>UART</div>
-      <div class="node key"><b>STM32 board</b><small>PWM and relay outputs, 24&nbsp;V inputs, CAN, RS485, DS18B20, OLED</small></div>
-      <div class="arrow"><em>&#8644;</em>chain</div>
-      <div class="node"><b>More modules</b><small>chained modules and I2C IO expanders, connected to the STM32</small></div>
-    </div>
-  </section>
-
-  <div class="cols2">
-    <section class="card">
-      <h1>Two stacked boards</h1>
-      <p>The module is a sandwich of two PCBs. The <b>STM32 board</b> carries the peripherals and does the control;
-        the <b>ESP32 board</b> on top is the network front end.</p>
-      <h2>STM32 board</h2>
-      <div class="tags">
-        <span><i></i>PWM outputs</span><span><i></i>Relay outputs</span><span><i></i>24 V inputs</span>
-        <span><i></i>CAN</span><span><i></i>RS485</span><span><i></i>DS18B20 sensors</span><span><i></i>OLED display</span>
-      </div>
-      <h2>ESP32 board</h2>
-      <div class="tags">
-        <span><i></i>WiFi</span><span><i></i>MQTT (TLS optional)</span><span><i></i>Web configuration</span><span><i></i>OTA updates</span>
-      </div>
-      <p style="margin-top:16px"><a href="panels.html">More about the panels &rarr;</a></p>
-    </section>
-
-    <section class="card">
-      <h1>Channel types</h1>
-      <p>Each channel links inputs to outputs with its own function, timer and MQTT name.</p>
-      <div class="tags">
-        <span style="--c:#0d9488"><i></i>IO</span>
-        <span style="--c:#7c3aed"><i></i>Shutter</span>
-        <span style="--c:#2563eb"><i></i>MQTT</span>
-        <span style="--c:#d97706"><i></i>PWM</span>
-        <span style="--c:#db2777"><i></i>RGB PWM</span>
-        <span style="--c:#ca8a04"><i></i>CCT PWM</span>
-        <span style="--c:#0891b2"><i></i>Impulse meter</span>
-        <span style="--c:#dc2626"><i></i>Thermostat</span>
-      </div>
-      <h2>Expandable</h2>
-      <ul>
-        <li>IO can be extended with I2C IO expanders.</li>
-        <li>Modules can be chained; chained modules connect to the STM32.</li>
-        <li>Reads PI30 (Voltronic-type) solar inverters and publishes their values over MQTT.</li>
-      </ul>
-    </section>
+<section class="s coming" id="coming"><div class="wrap">
+  <div class="shead"><div class="kicker">Coming next</div><h2>Two slim modules on the way</h2>
+    <p class="lead">Two narrow modules are being developed to sit on the DIN rail next to the controller, each about a fifth of its width.</p></div>
+  <div class="cm-pic"><svg viewBox="0 -40 2530 690" role="img" aria-label="Controller and EXTIO module with two narrow modules to come on the left, drawn in grey">
+    <image href="r_wire/pair_top.webp" x="440" y="20" width="2080" height="600"/>
+    <g class="gh" transform="translate(35 0)">
+      <rect class="gb" x="14" y="40" width="200" height="560" rx="12"/>
+      <rect class="gt" x="26" y="54" width="176" height="56" rx="6"/><g class="gs"><circle cx="58" cy="82" r="13"/><circle cx="96" cy="82" r="13"/><circle cx="134" cy="82" r="13"/><circle cx="172" cy="82" r="13"/></g>
+      <rect class="gt" x="26" y="530" width="176" height="56" rx="6"/><g class="gs"><circle cx="58" cy="558" r="13"/><circle cx="96" cy="558" r="13"/><circle cx="134" cy="558" r="13"/><circle cx="172" cy="558" r="13"/></g>
+      <rect class="gw" x="30" y="170" width="168" height="300" rx="8"/>
+      <rect class="gp" x="74" y="210" width="80" height="66" rx="6"/><rect class="gw2" x="98" y="276" width="32" height="12" rx="2"/>
+      <path class="gl" d="M86 226h56M86 240h56M86 254h56"/>
+      <text class="gx" x="114" y="350" text-anchor="middle">LAN</text><text class="gy" x="114" y="390" text-anchor="middle">Ethernet</text>
+    </g>
+    <g class="gh" transform="translate(23 0)">
+      <rect class="gb" x="226" y="40" width="200" height="560" rx="12"/>
+      <rect class="gp" x="372" y="14" width="30" height="34" rx="4"/><path class="ga" d="M387 14V-30"/>
+      <rect class="gt" x="238" y="530" width="176" height="56" rx="6"/><g class="gs"><circle cx="270" cy="558" r="13"/><circle cx="308" cy="558" r="13"/><circle cx="346" cy="558" r="13"/><circle cx="384" cy="558" r="13"/></g>
+      <rect class="gw" x="242" y="170" width="168" height="300" rx="8"/>
+      <path class="gr" d="M298 230a40 40 0 0 1 56 0M284 214a60 60 0 0 1 84 0M312 246a20 20 0 0 1 28 0"/><circle class="gd" cx="326" cy="262" r="7"/>
+      <text class="gx" x="326" y="350" text-anchor="middle">RADIO</text><text class="gy" x="326" y="390" text-anchor="middle">868 MHz</text>
+    </g>
+    <rect class="gpill" x="133" y="612" width="232" height="34" rx="17"/><text class="gpt" x="249" y="636" text-anchor="middle">coming soon</text>
+  </svg></div>
+  <div class="cm-two">
+    <div><b>LAN module</b><p>A wired network connection. The house is reached over a cable, and Wi-Fi stays as a backup.</p></div>
+    <div><b>Radio module</b><p>Wireless points over 868 MHz with long range, also through walls: water leak sensors, meter readers, buttons and relays where no cable can go.</p></div>
   </div>
+  <p class="appnote">Shown in grey: these modules are not available yet.</p>
+</div></section>
 
-  <section class="card">
-    <h1>On your network</h1>
-    <div class="cols2" style="gap:6px 30px">
-      <div>
-        <div class="kv"><span>Setup</span><b>WiFi access point <code>AktIOme-XXXXXX</code></b></div>
-        <div class="kv"><span>Address</span><b><code>aktiome-xxxxxx.local</code></b></div>
-        <div class="kv"><span>Default MQTT topic</span><b><code>aktiome/xxxxxx/</code></b></div>
-      </div>
-      <div>
-        <div class="kv"><span>Module &rarr; MQTT</span><b><code>&lt;topic&gt;out/&hellip;</code></b></div>
-        <div class="kv"><span>MQTT &rarr; module</span><b><code>&lt;topic&gt;in/&hellip;</code></b></div>
-        <div class="kv"><span>Firmware update</span><b>from the browser (ESP32 and STM32)</b></div>
-      </div>
-    </div>
-    <p class="hint" style="margin-top:10px">XXXXXX = device ID, the last 3 bytes of the WiFi MAC address, so several modules can share one network.</p>
-  </section>
+<section class="s" id="system"><div class="wrap">
+  <div class="shead"><div class="kicker">The whole system</div><h2>One controller, the whole house</h2>
+    <p class="lead">Lamps, LED strips and shutters on the outputs, wall buttons on the 24 V inputs, an energy meter and the inverter on RS-485, temperature sensors on 1-Wire, battery packs and more units on CAN. The inverter can also connect through its Wi-Fi datalogger, without a cable. Floor heating with a window contact, a three-zone garden irrigation with the weather forecast and a water meter, shutters that close at sunset, and spare solar power sent into the boiler run on the same controller. Notifications reach your phone and Home Assistant.</p></div>
+  <div class="sysfr"><iframe src="system.html?embed&amp;v=3" title="Animated system diagram of an AktIOme installation" loading="lazy"></iframe></div>
+  <p class="appnote"><a class="more" href="system.html">Open the diagram full screen&nbsp;→</a></p>
+</div></section>
 
-</div></main>
 
-<footer class="foot"><div class="in">
-  <div><b>AktIOme</b> &middot; lighting control module<br>&copy; 2026 AktIOme</div>
-  <div>Contact: <span class="ph-inline">contact e-mail &ndash; placeholder</span></div>
-  <div><a href="downloads.html">Firmware downloads</a></div>
+
+<section class="s" id="specs" style="padding-top:20px"><div class="wrap">
+  <div class="shead"><div class="kicker">Specifications</div><h2>Technical data</h2></div>
+  <div class="specs">
+    <dl><dt>Digital inputs</dt><dd>13 × 24 V DC, optocoupled</dd><dt>Relay outputs</dt><dd>6 × changeover (NO · C · NC)</dd><dt>Relay current</dt><dd>max. 5 A per relay, 230 V AC</dd>
+      <dt>PWM outputs</dt><dd>9 channels: dimmer, RGB, tunable white</dd><dt>PWM current</dt><dd>max. 4 A per channel, 12 A all channels together (12–24 V DC)</dd><dt>Temperature</dt><dd>1-Wire bus, up to 32 DS18B20 sensors</dd>
+      <dt>RS-485</dt><dd>Modbus RTU: meters, inverters, battery packs</dd><dt>CAN</dt><dd>Up to 8 units, JK BMS packs</dd>
+      <dt>Expansion</dt><dd>Up to 4 EXTIO modules: +13 inputs, +9 relays, +9 PWM each</dd></dl>
+    <dl><dt>Wireless</dt><dd>Wi-Fi 2.4 GHz, MQTT (also TLS)</dd><dt>Display</dt><dd>1.3" OLED 128 × 64, 3 buttons, 6 LEDs</dd>
+      <dt>Storage</dt><dd>microSD: configuration, event log, history</dd><dt>Supply</dt><dd>24 V DC</dd>
+      <dt>Mounting</dt><dd>DIN rail, 161.6 mm housing</dd><dt>Updates</dt><dd>Both processors over the web</dd></dl>
+  </div>
+  <div class="note">Preliminary data. Electrical ratings will be published in the datasheet.</div>
+</div></section>
+
+<section class="s faqs" id="faq"><div class="wrap faq-split">
+  <div class="shead"><div class="kicker">FAQ</div><h2>Frequently asked questions</h2>
+    <p class="lead">Short answers. Something missing? <a class="more" href="#contact">Ask us&nbsp;→</a></p></div>
+  <div class="faq">
+    <details><summary>What happens without Wi-Fi or internet?</summary><p>The house keeps working. Wall buttons, rules, schedules and thermostats run on the controller itself. Without internet only remote access and phone alerts away from home stop; the web page still works on the home network.</p></details>
+    <details><summary>Do I need a cloud account?</summary><p>No. Everything is set up and controlled locally in the browser. AktIOme Cloud is an optional subscription for remote access and alerts, and any own MQTT broker works too.</p></details>
+    <details><summary>Does it work with Home Assistant?</summary><p>Yes. Over MQTT discovery lights, shutters, thermostats and sensors appear in Home Assistant by themselves.</p></details>
+    <details><summary>How many devices can it handle?</summary><p>One controller has 13 inputs, 6 relays and 9 PWM channels. Up to 4 EXTIO modules can be added, and up to 8 controllers work together over the CAN bus.</p></details>
+    <details><summary>What do I need besides the controller?</summary><p>A 24 V DC power supply, ordinary push buttons or switches, space on a DIN rail and the home Wi-Fi. No special wall switches are needed.</p></details>
+    <details><summary>Who can install it?</summary><p>The 230 V side must be connected by a qualified electrician. The setup is done in the browser, by the electrician or by the owner.</p></details>
+    <details><summary>How is it updated?</summary><p>Both processors get new firmware from the web page. The configuration stays on the SD card.</p></details>
+    <details><summary>What if a controller fails?</summary><p>The whole configuration is one text file on the SD card. A replacement controller starts with the same card or a copy of the file.</p></details>
+    <details><summary>Where can I buy it?</summary><p>It is not on sale yet. <a class="more" href="#contact">Leave your e-mail</a> and we let you know when it is available, or apply as a tester.</p></details>
+  </div>
+</div></section>
+
+<section class="s contact" id="contact"><div class="wrap">
+  <div class="cbox">
+    <div><div class="kicker">Contact</div><h2>Interested?</h2>
+      <p class="lead">Questions, a project, or would you like to test it in your house? Write to us.</p>
+      <div class="cbtn"><a class="btn pri" href="mailto:info@aktiome.com?subject=AktIOme">✉ Write to us</a><a class="btn sec" href="mailto:info@aktiome.com?subject=AktIOme%20%E2%80%93%20notify%20me">Let me know when it is available</a><a class="btn sec" href="mailto:info@aktiome.com?subject=AktIOme%20%E2%80%93%20tester">I would like to test it</a></div>
+      <p class="cmail">info@aktiome.com</p></div>
+  </div>
+</div></section>
+
+<footer id="foot"><div class="wrap">
+  <div><a class="brand" href="#">﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<radialGradient id="lbg" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#0b1a26"/><stop offset="1" stop-color="#03070c"/></radialGradient>
+<filter id="lglow" x="-20%" y="-20%" width="140%" height="140%">
+<feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b1"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b2"/>
+<feMerge><feMergeNode in="b1"/><feMergeNode in="b2"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs>
+<rect x="30" y="30" width="452" height="452" rx="70" fill="url(#lbg)"/>
+<g filter="url(#lglow)" fill="none" stroke="#6fdcfb" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+<rect x="30" y="30" width="452" height="452" rx="70" stroke-width="8"/>
+<path d="M237,104 A30,30 0 0 1 281,104 M222,90 A50,50 0 0 1 296,90 M207,76 A70,70 0 0 1 311,76"/>
+
+<path d="M100,234 L259,137 L422,234 M338,186 V142 H363 V200"/>
+<path d="M168,328 L174,226 L218,258 Q259,244 300,258 L344,226 L350,328"/>
+<path d="M172,384 Q259,452 346,384"/>
+<path d="M190,332 Q209,306 228,332 M290,332 Q309,306 328,332"/>
+<path d="M248,350 H270 L259,362 Z" fill="#6fdcfb"/>
+<path d="M259,362 V368 M243,368 Q251,380 259,368 Q267,380 275,368"/>
+<path d="M176,302 L92,290 M176,322 L94,326 M178,342 L118,374 M342,302 L426,290 M342,322 L424,326 M340,342 L400,374"/>
+<circle cx="80" cy="289" r="12"/><circle cx="82" cy="327" r="12"/><circle cx="108" cy="380" r="12"/>
+<circle cx="438" cy="289" r="12"/><circle cx="436" cy="327" r="12"/><circle cx="410" cy="380" r="12"/>
+</g>
+</svg>
+
+<span>Akt<b>IO</b>me</span></a><p style="max-width:340px;line-height:1.6">Lighting, shutter and heating controller for the DIN rail.</p></div>
+  <div><h5>Product</h5><a href="#features">Features</a><a href="web.html">Web interface</a><a href="#cloud">Remote access</a><a href="#updates">Updates</a><a href="#specs">Specifications</a></div>
+  <div><h5>Support</h5><a href="#wiring">Wiring examples</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></div>
+  <div class="copy">© 2026 AktIOme · aktiome.com</div>
 </div></footer>
+
+<script type="module">
+
+const stage = document.getElementById('stage');
+const STEPS = [
+  { lb: [] }, { lb: ['oled','btn','led'] }, { lb: ['x8','x5'] }, { lb: ['x1','x2','x4'] }, { lb: ['x9','x11','x6','x3'] }, { lb: ['esp','sd'] } ];
+const VIEWS = [{"w": 2400, "h": 1600, "labels": {"oled": [0.494, 0.2975], "btn": [0.6252, 0.2428], "led": [0.1876, 0.4056], "x8": [0.3869, 0.6696], "x5": [0.5842, 0.568], "x1": [0.2132, 0.3879], "x2": [0.4115, 0.3147], "x4": [0.5803, 0.2524], "x9": [0.6794, 0.519], "x11": [0.7608, 0.4771], "x6": [0.8065, 0.4536], "x3": [0.857, 0.4275], "esp": [0.7136, 0.2182], "sd": [0.2338, 0.4466]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.4991, 0.4651], "btn": [0.6648, 0.4749], "led": [0.1646, 0.4475], "x8": [0.226, 0.8524], "x5": [0.4512, 0.8524], "x1": [0.2779, 0.3307], "x2": [0.5009, 0.3307], "x4": [0.7225, 0.3307], "x9": [0.5752, 0.8524], "x11": [0.6905, 0.8524], "x6": [0.7596, 0.8524], "x3": [0.8397, 0.8524], "esp": [0.7965, 0.4814], "sd": [0.1643, 0.5479]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.4991, 0.3179], "btn": [0.6592, 0.3073], "led": [0.1768, 0.3155], "x8": [0.2095, 0.5944], "x5": [0.4483, 0.5944], "x1": [0.2883, 0.3416], "x2": [0.5008, 0.3416], "x4": [0.7121, 0.3416], "x9": [0.5797, 0.5944], "x11": [0.7021, 0.5944], "x6": [0.7753, 0.5944], "x3": [0.8602, 0.5944], "esp": [0.7871, 0.3173], "sd": [0.1703, 0.3519]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.4907, 0.3043], "btn": [0.3195, 0.3038], "led": [0.8056, 0.2608], "x8": [0.6244, 0.268], "x5": [0.4588, 0.2993], "x1": [0.8245, 0.5033], "x2": [0.5659, 0.5717], "x4": [0.2693, 0.6502], "x9": [0.3613, 0.3178], "x11": [0.2662, 0.3357], "x6": [0.2072, 0.3469], "x3": [0.1366, 0.3603], "esp": [0.1778, 0.341], "sd": [0.751, 0.2182]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.5093, 0.2723], "btn": [0.6544, 0.3013], "led": [0.2536, 0.1998], "x8": [0.1577, 0.4485], "x5": [0.3381, 0.5201], "x1": [0.4044, 0.256], "x2": [0.592, 0.3078], "x4": [0.8101, 0.3679], "x9": [0.4509, 0.5648], "x11": [0.5661, 0.6104], "x6": [0.6403, 0.6399], "x3": [0.7321, 0.6762], "esp": [0.792, 0.3496], "sd": [0.2128, 0.2276]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.5005, 0.452], "btn": [0.5786, 0.5213], "led": [0.3527, 0.3194], "x8": [0.2724, 0.5258], "x5": [0.3694, 0.6214], "x1": [0.4644, 0.3394], "x2": [0.5808, 0.43], "x4": [0.7124, 0.5324], "x9": [0.4279, 0.679], "x11": [0.486, 0.7363], "x6": [0.5227, 0.7724], "x3": [0.5671, 0.8161], "esp": [0.6537, 0.5895], "sd": [0.3199, 0.3558]}}], EXT = 'webp';
+const LBL = {"oled": [0, 0, 0, "128 \u00d7 64 display"], "btn": [0, 0, 0, "UP \u00b7 DOWN \u00b7 ENTER"], "led": [0, 0, 0, "6 status LEDs"], "x8": [0, 0, 0, "Inputs I1\u2013I9"], "x5": [0, 0, 0, "I10\u2013I13 \u00b7 COM"], "x1": [0, 0, 0, "Relays 1\u20133"], "x2": [0, 0, 0, "Relays 4\u20136"], "x4": [0, 0, 0, "PWM 1\u20139"], "x9": [0, 0, 0, "RS-485"], "x11": [0, 0, 0, "DS18B20"], "x6": [0, 0, 0, "CAN"], "x3": [0, 0, 0, "24 V DC"], "esp": [0, 0, 0, "Wi-Fi \u00b7 ESP32"], "sd": [0, 0, 0, "microSD card"]};
+const shots = VIEWS.map((v, i) => {
+  const s = document.createElement('div'); s.className = 'shot';
+  const im = new Image(); im.decoding = 'async'; im.alt = ''; im.src = 'r/view' + i + '.' + EXT + '?v=1797253563';
+  if (i === 0) { im.fetchPriority = 'high'; s.style.opacity = 1; }
+  s.appendChild(im); stage.appendChild(s); return { s, im, v };
+});
+for (const k in LBL) {
+  const el = document.createElement('div'); el.className = 'lbl'; el.innerHTML = `<span>${LBL[k][3]}</span>`;
+  stage.parentNode.appendChild(el); LBL[k] = { el };
+}
+const story = document.getElementById('story'), cards = [...document.querySelectorAll('.card')];
+const dots = document.getElementById('dots'); STEPS.forEach(() => dots.appendChild(document.createElement('i')));
+const hdr = document.getElementById('hdr'), hint = document.getElementById('hint');
+function prog() {
+  const r = story.getBoundingClientRect(), total = story.offsetHeight - innerHeight;
+  return Math.max(0, Math.min(STEPS.length - 1, -r.top / total * (STEPS.length - 1) * 1.06));
+}
+const sstep = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+/* picture box: right of the text on wide screens, top part on phones */
+let box = { x: 0, y: 0, w: 0, h: 0 };
+function layout() {
+  const W = stage.clientWidth, H = stage.clientHeight, ar = 1800 / 1200;
+  let bx, by, bw, bh;
+  if (W > 900) { bx = W * 0.42; bw = W * 0.56; by = H * 0.1; bh = H * 0.82; }
+  else { bx = 0; bw = W; by = H * 0.06; bh = H * 0.5; }
+  let w = bw, h = w / ar; if (h > bh) { h = bh; w = h * ar; }
+  box = { x: bx + (bw - w) / 2, y: by + (bh - h) / 2, w, h };
+  for (const o of shots) Object.assign(o.im.style, { left: box.x + 'px', top: box.y + 'px', width: w + 'px', height: h + 'px' });
+}
+addEventListener('resize', layout); layout();
+let mx = 0, my = 0, smx = 0, smy = 0;
+addEventListener('pointermove', e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
+
+let ps = -1, lastT = 0, active = -1, visible = true;
+new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(story);
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.1, (now - lastT) / 1000 || 0.016); lastT = now;
+  hdr.classList.toggle('solid', scrollY > 30);
+  if (!visible) return;
+  const p = prog(); ps = ps < 0 ? p : ps + (p - ps) * Math.min(1, dt * 10); if (Math.abs(p - ps) < 0.0005) ps = p;
+  smx += (mx - smx) * Math.min(1, dt * 4); smy += (my - smy) * Math.min(1, dt * 4);
+  const i = Math.min(Math.floor(ps), STEPS.length - 2), f = ps - i;
+  const e = sstep((f - 0.3) / 0.45), a = e < 0.5 ? i : i + 1;
+  hint.style.opacity = p > 0.15 ? 0 : 1;
+  /* cross-fade with a slow push-in, so the still pictures feel like one camera move */
+  shots.forEach((o, k) => {
+    const op = k === i ? 1 - e : k === i + 1 ? e : 0;
+    if (op <= 0.001) { if (o.s.style.opacity !== '0') o.s.style.opacity = 0; return; }
+    const z = k === i ? 1 + 0.035 * f : 0.975 + 0.025 * e;
+    o.s.style.opacity = op.toFixed(3);
+    o.s.style.transform = `translate(${(-smx * 10).toFixed(1)}px, ${(-smy * 6).toFixed(1)}px) scale(${z.toFixed(4)})`;
+    o.s.style.transformOrigin = `${box.x + box.w / 2}px ${box.y + box.h / 2}px`;
+  });
+  if (a !== active) {
+    active = a;
+    cards.forEach(c => c.classList.toggle('on', +c.dataset.i === a));
+    [...dots.children].forEach((d, k) => d.classList.toggle('on', k === a));
+  }
+  const st = STEPS[a], lp = VIEWS[a].labels, near = Math.abs(e - (a === i ? 0 : 1)) < 0.25;
+  const z = a === i ? 1 + 0.035 * f : 0.975 + 0.025 * e, cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+  for (const k in LBL) {
+    const on = near && st.lb.includes(k) && lp[k];
+    LBL[k].el.classList.toggle('on', !!on);
+    if (!on) continue;
+    const x = cx + ((box.x + lp[k][0] * box.w) - cx) * z - smx * 10, y = cy + ((box.y + lp[k][1] * box.h) - cy) * z - smy * 6;
+    LBL[k].el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; LBL[k].x = x;
+  }
+  /* labels close to each other: lift every second one, so the boxes do not overlap */
+  const vis = Object.values(LBL).filter(L => L.el.classList.contains('on')).sort((p, q) => p.x - q.x);
+  let lift = 0; vis.forEach((L, n) => { lift = n && L.x - vis[n - 1].x < 130 ? (lift ? 0 : 1) : 0; L.el.firstChild.style.bottom = (28 + lift * 34) + 'px'; });
+}
+requestAnimationFrame(loop);
+
+</script>
+<script>document.querySelectorAll('.wtabs button').forEach(function(b){b.onclick=function(){var w=b.dataset.w;document.querySelectorAll('.wtabs button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('.wcard').forEach(function(c){c.classList.toggle('on',c.dataset.w===w)})}})</script>
+<div id="zoom"><img alt=""></div>
+<script>(function(){var z=document.getElementById('zoom'),zi=z.firstChild;document.addEventListener('click',function(e){var im=e.target.closest('.otaw img');if(!im)return;zi.src=im.src;zi.alt=im.alt;z.classList.add('on');});z.onclick=function(){z.classList.remove('on');};document.addEventListener('keydown',function(e){if(e.key==='Escape')z.classList.remove('on');});})();</script>
 </body>
 </html>
