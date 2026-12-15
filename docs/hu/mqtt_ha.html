@@ -87,6 +87,8 @@
   html[data-theme=dark] .wpic { background:#111d27; } html[data-theme=dark] .wtx li { color:#b6c3cf; }
   html[data-theme=dark] .wpic .bx { fill:#15222e; stroke:#4b5b6b; } html[data-theme=dark] .wpic .tx { fill:#e6edf3; } html[data-theme=dark] .wpic .ts { fill:#9aa8b6; } html[data-theme=dark] .wpic .pl { fill:#c4d0db; }
   html[data-theme=dark] .wpic .w0 { stroke:#c4d0db; } html[data-theme=dark] .wpic .wl { stroke:#c08552; } html[data-theme=dark] .wpic .tl { fill:#c08552; }
+  html[data-theme=dark] .wpic .ico { fill:#1b2836; stroke:#c4d0db; } html[data-theme=dark] .wpic .icd { fill:#0b141c; } html[data-theme=dark] .wpic .ict { fill:#2dd4bf; } html[data-theme=dark] .wpic .icl { stroke:#2dd4bf; }
+  html[data-theme=dark] .wpic .jd { fill:#c4d0db; } html[data-theme=dark] .wpic .res { fill:#15222e; stroke:#c4d0db; }
   html[data-theme=dark] .wpic .wn { stroke:#4a8ae6; } html[data-theme=dark] .wpic .tn { fill:#4a8ae6; }
   html[data-theme=dark] .wpic .sym circle { fill:#15222e; stroke:#c4d0db; } html[data-theme=dark] .wpic .sym path { stroke:#c4d0db; }
   html[data-theme=dark] .wpic .lamp { fill:#4a3c14; } html[data-theme=dark] .wpic .mot { fill:#1b2836; stroke:#c4d0db; } html[data-theme=dark] .wpic .strip { fill:#1b2836; stroke:#4b5b6b; }
@@ -278,7 +280,7 @@
 <div class="crumb"><a href="index.html">Kézikönyv</a> › Beállítás</div>
 <h1>Home Assistant és MQTT</h1>
 <p class="lead">Az MQTT-n keresztül a modul más rendszerekkel beszélget, például Home Assistanttal vagy Node-RED-del. Minden eszköz állapota kimegy, és parancsot is fogad.</p>
-<div class="meta"><span>⏱ 5 perc olvasás</span><span>Firmware v2.0</span><span>Frissítve: 2026. december 14.</span><button type="button" onclick="print()">🖨 Nyomtatás</button></div>
+<div class="meta"><span>⏱ 5 perc olvasás</span><span>Firmware v2.0</span><span>Frissítve: 2026. december 15.</span><button type="button" onclick="print()">🖨 Nyomtatás</button></div>
 <h2 id="setup">MQTT beállítása</h2>
 <p>A <span class="ui">Home</span> oldal MQTT kártyáján:</p>
 <ol class="steps"><li><b>Server</b> és <b>Port</b>: a bróker címe, például <code>192.168.0.10</code> és <code>1883</code>. TLS-sel általában <code>8883</code>.</li><li><b>User</b> és <b>Password</b>, ha a bróker kéri.</li><li><b>Main topic</b>: üresen hagyva <code>aktiome/&lt;azonosító&gt;/</code>, például <code>aktiome/7e41a2/</code>.</li><li><span class="ui">Save</span>. A modul újraindulás nélkül csatlakozik.</li></ol>
