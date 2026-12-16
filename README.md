@@ -10,6 +10,7 @@ and copied here by `munka/mkdeploy.py`.
 | `web.html` / `web_hu.html` | the web interface of the module |
 | `system.html` | animated system diagram (`?lang=hu`, `?embed`) |
 | `docs/hu/` | user manual of the web interface (Hungarian), built by `mkdocs.py` from `munka/site/docs/hu/*.md` |
+| `ai.js` | chat widget of the website assistant (`munka/ai`, its proxy runs on ai.aktiome.com) |
 | `r*/` | pictures |
 | `fw/manifest.json` | firmware update feed (example data for now) |
 | `CNAME`, `.nojekyll`, `404.html` | GitHub Pages files |
