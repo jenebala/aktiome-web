@@ -951,6 +951,57 @@
     </g>
   </svg></div>
 </div>
+<!-- ra --><style>
+  .ra { margin-top:20px; } .ra .apph p.lead { max-width:860px; }
+  .ra-grid { display:grid; grid-template-columns:1.25fr .75fr; gap:48px; align-items:center; }
+  .ra-br { border-radius:12px; background:#fff; overflow:hidden; box-shadow:0 30px 60px -20px rgba(13,23,34,.35), 0 0 0 1px rgba(13,23,34,.08); }
+  .ra-br .bar { display:flex; align-items:center; gap:10px; height:34px; padding:0 12px; background:#e9edf1; }
+  .ra-br .bar i { width:9px; height:9px; border-radius:50%; background:#f26d5b; box-shadow:14px 0 #f5b940, 28px 0 #4cc36a; margin-right:34px; flex:none; }
+  .ra-br .bar span { flex:1; background:#fff; border-radius:8px; height:22px; display:flex; align-items:center; gap:6px; padding:0 10px; font-size:12.5px; color:#33404e; font-family:system-ui,"Segoe UI",sans-serif; }
+  .ra-br .bar span b { color:#0b6e66; font-weight:600; } .ra-br .bar u { text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ra-br img { display:block; width:100%; height:auto; cursor:zoom-in; }
+  .ra-cap { margin:12px 2px 0; font-size:14px; color:var(--soft); }
+  .ra-use { display:grid; gap:4px; }
+  .ra-sw { margin-top:54px; display:grid; grid-template-columns:.9fr 1.1fr; gap:40px; align-items:center; background:#fff; border:1px solid var(--line); border-left:5px solid var(--teal); border-radius:18px; padding:28px 30px; }
+  .ra-sw h4 { font-size:21px; margin:0 0 12px; } .ra-sw ul { margin:0; padding-left:20px; color:#3e4a58; line-height:1.6; font-size:15px; } .ra-sw li + li { margin-top:8px; }
+  .ra-sw li b { color:var(--ink); }
+  .ra-pics { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+  .ra-pics figure { margin:0; } .ra-pics img { display:block; width:100%; height:auto; border-radius:12px; border:1px solid var(--line); cursor:zoom-in; }
+  .ra-pics figcaption { font-size:13.5px; color:var(--soft); margin-top:8px; text-align:center; } .ra-pics figcaption b { color:var(--ink); }
+  @media (max-width:1000px){ .ra-grid, .ra-sw { grid-template-columns:1fr; gap:30px; } }
+  @media (max-width:640px){ .ra-sw { padding:22px 18px; } .ra-pics { grid-template-columns:1fr; max-width:360px; } .ra-br .bar i { display:none; } }
+  html[data-theme=dark] .ra-sw { background:#111d27; } html[data-theme=dark] .ra-sw ul { color:#b6c3cf; }
+  html[data-theme=dark] .ra-br { box-shadow:0 30px 60px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06); } html[data-theme=dark] .ra-br .bar { background:#1b2836; }
+  html[data-theme=dark] .ra-br .bar span { background:#0e1821; color:#c4d0db; } html[data-theme=dark] .ra-br .bar span b { color:#5eead4; }
+  html[data-theme=dark] .ra-pics img { border-color:#22313f; }
+</style>
+<div class="wrap ra" id="remote-web">
+  <div class="apph"><div class="kicker">Remote access to the web panel</div><h3>The whole web panel, from anywhere</h3>
+    <p class="lead">Switch it on, and the module’s own web pages open in any browser at its own address, for example <b>7e41a2.r.aktiome.hu</b>. The connection runs through an encrypted tunnel to the AktIOme Cloud: no port forwarding, no VPN app, nothing to set on the router. Or open <b>r.aktiome.hu</b> and type the module ID.</p></div>
+  <div class="ra-grid">
+    <div><div class="ra-br"><div class="bar"><i></i><span>&#128274;<u><b>https://7e41a2.r.aktiome.hu</b>/control</u></span></div>
+      <img src="r_web/doc_ra_ctl.webp" width="1500" height="840" alt="The Control page opened from outside: a teal bar on top says Remote, through the AktIOme Cloud, view and switch only" loading="lazy"></div>
+      <p class="ra-cap">The same pages as at home. The teal bar on top shows that the page is open from outside.</p></div>
+    <div class="ways ra-use">
+      <div class="way"><i><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 9h18M7 7h.01M10 7h.01"/></svg></i><div><b>Every page, on any device</b><p>Energy, history, events, errors and diagnostics from a laptop or any phone, an iPhone too. Nothing to install.</p></div></div>
+      <div class="way"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M18 4l2-2M20 7h2"/></svg></i><div><b>Help from a distance</b><p>Your installer can look at the system and its logs without driving out, if you give them the password.</p></div></div>
+      <div class="way"><i><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></i><div><b>Settings while you are away</b><p>With “Allow changes from outside” switched on, IO Config, rules and schedules can be changed too.</p></div></div>
+      <div class="way"><i><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h14V10"/><path d="M9 20v-5h6v5"/></svg></i><div><b>A second home</b><p>Look after the holiday house or your parents’ home from yours.</p></div></div>
+    </div>
+  </div>
+  <div class="ra-sw">
+    <div><h4>You decide: on or off</h4>
+      <ul><li><b>Off by default.</b> One switch on the module’s Home page turns it on. Switched off, nobody can reach the module from outside.</li>
+        <li><b>View and switch only</b> from outside: devices, scenes, timers, away mode, irrigation and the EV charger. Settings change only if you also tick “Allow changes from outside”; firmware uploads are always refused. Both switches can be changed only on the home network.</li>
+        <li><b>The module’s own web password</b> protects it. Wrong passwords from outside never lock you out at home.</li>
+        <li>Needs the AktIOme Cloud connection and a web password.</li></ul></div>
+    <div class="ra-pics">
+      <figure><img src="r_web/doc_ra_off.webp" width="837" height="501" alt="Home page, Connections card: Remote access off, nobody can reach this module from outside" loading="lazy"><figcaption><b>Off</b> · nobody can reach it</figcaption></figure>
+      <figure><img src="r_web/doc_ra_card.webp" width="837" height="695" alt="Home page, Connections card: Remote access connected, with the remote address, Copy and Phone buttons and the Allow changes from outside box" loading="lazy"><figcaption><b>On</b> · address, QR code for the phone</figcaption></figure>
+    </div>
+  </div>
+</div>
+<!-- /ra -->
 <div class="wrap clfeat">
   <div class="apph"><div class="kicker">Away from home</div><h3>What works through the cloud</h3></div>
   <div class="apps">
@@ -1100,7 +1151,7 @@ const STEPS = [
   { lb: [] }, { lb: ['oled','btn','led'] }, { lb: ['x8','x5'] }, { lb: ['x1','x2','x4'] }, { lb: ['x9','x11','x6','x3'] }, { lb: ['esp','sd'] } ];
 const VIEWS = [{"w": 2400, "h": 1600, "labels": {"oled": [0.494, 0.2975], "btn": [0.6252, 0.2428], "led": [0.1876, 0.4056], "x8": [0.3869, 0.6696], "x5": [0.5842, 0.568], "x1": [0.2132, 0.3879], "x2": [0.4115, 0.3147], "x4": [0.5803, 0.2524], "x9": [0.6794, 0.519], "x11": [0.7608, 0.4771], "x6": [0.8065, 0.4536], "x3": [0.857, 0.4275], "esp": [0.7136, 0.2182], "sd": [0.2338, 0.4466]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.4991, 0.4651], "btn": [0.6648, 0.4749], "led": [0.1646, 0.4475], "x8": [0.226, 0.8524], "x5": [0.4512, 0.8524], "x1": [0.2779, 0.3307], "x2": [0.5009, 0.3307], "x4": [0.7225, 0.3307], "x9": [0.5752, 0.8524], "x11": [0.6905, 0.8524], "x6": [0.7596, 0.8524], "x3": [0.8397, 0.8524], "esp": [0.7965, 0.4814], "sd": [0.1643, 0.5479]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.4991, 0.3179], "btn": [0.6592, 0.3073], "led": [0.1768, 0.3155], "x8": [0.2095, 0.5944], "x5": [0.4483, 0.5944], "x1": [0.2883, 0.3416], "x2": [0.5008, 0.3416], "x4": [0.7121, 0.3416], "x9": [0.5797, 0.5944], "x11": [0.7021, 0.5944], "x6": [0.7753, 0.5944], "x3": [0.8602, 0.5944], "esp": [0.7871, 0.3173], "sd": [0.1703, 0.3519]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.4907, 0.3043], "btn": [0.3195, 0.3038], "led": [0.8056, 0.2608], "x8": [0.6244, 0.268], "x5": [0.4588, 0.2993], "x1": [0.8245, 0.5033], "x2": [0.5659, 0.5717], "x4": [0.2693, 0.6502], "x9": [0.3613, 0.3178], "x11": [0.2662, 0.3357], "x6": [0.2072, 0.3469], "x3": [0.1366, 0.3603], "esp": [0.1778, 0.341], "sd": [0.751, 0.2182]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.5093, 0.2723], "btn": [0.6544, 0.3013], "led": [0.2536, 0.1998], "x8": [0.1577, 0.4485], "x5": [0.3381, 0.5201], "x1": [0.4044, 0.256], "x2": [0.592, 0.3078], "x4": [0.8101, 0.3679], "x9": [0.4509, 0.5648], "x11": [0.5661, 0.6104], "x6": [0.6403, 0.6399], "x3": [0.7321, 0.6762], "esp": [0.792, 0.3496], "sd": [0.2128, 0.2276]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.5005, 0.452], "btn": [0.5786, 0.5213], "led": [0.3527, 0.3194], "x8": [0.2724, 0.5258], "x5": [0.3694, 0.6214], "x1": [0.4644, 0.3394], "x2": [0.5808, 0.43], "x4": [0.7124, 0.5324], "x9": [0.4279, 0.679], "x11": [0.486, 0.7363], "x6": [0.5227, 0.7724], "x3": [0.5671, 0.8161], "esp": [0.6537, 0.5895], "sd": [0.3199, 0.3558]}}], EXT = 'webp';
 const LBL = {"oled": [0, 0, 0, "128 \u00d7 64 display"], "btn": [0, 0, 0, "UP \u00b7 DOWN \u00b7 ENTER"], "led": [0, 0, 0, "6 status LEDs"], "x8": [0, 0, 0, "Inputs I1\u2013I9"], "x5": [0, 0, 0, "I10\u2013I13 \u00b7 COM"], "x1": [0, 0, 0, "Relays 1\u20133"], "x2": [0, 0, 0, "Relays 4\u20136"], "x4": [0, 0, 0, "PWM 1\u20139"], "x9": [0, 0, 0, "RS-485"], "x11": [0, 0, 0, "DS18B20"], "x6": [0, 0, 0, "CAN"], "x3": [0, 0, 0, "24 V DC"], "esp": [0, 0, 0, "Wi-Fi \u00b7 ESP32"], "sd": [0, 0, 0, "microSD card"]};
-const N = STEPS.length, SRC = i => 'r/view' + i + '.' + EXT + '?v=1797540056';
+const N = STEPS.length, SRC = i => 'r/view' + i + '.' + EXT + '?v=1797540925';
 const mob = matchMedia('(max-width:900px)');
 const sticky = stage.parentNode, lay = document.createElement('div'); lay.className = 'lblay'; sticky.appendChild(lay);
 const shots = VIEWS.map((v, i) => {
@@ -1199,7 +1250,7 @@ lastW = innerWidth; loadDesk(); layout(); onScroll();
 </script>
 <script>document.querySelectorAll('.wtabs button').forEach(function(b){b.onclick=function(){var w=b.dataset.w;document.querySelectorAll('.wtabs button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('.wcard').forEach(function(c){c.classList.toggle('on',c.dataset.w===w)})}})</script>
 <div id="zoom"><img alt=""></div>
-<script>(function(){var z=document.getElementById('zoom'),zi=z.firstChild;document.addEventListener('click',function(e){var im=e.target.closest('.otaw img');if(!im)return;zi.src=im.src;zi.alt=im.alt;z.classList.add('on');});z.onclick=function(){z.classList.remove('on');};document.addEventListener('keydown',function(e){if(e.key==='Escape')z.classList.remove('on');});})();</script>
+<script>(function(){var z=document.getElementById('zoom'),zi=z.firstChild;document.addEventListener('click',function(e){var im=e.target.closest('.otaw img, .ra-br img, .ra-pics img');if(!im)return;zi.src=im.src;zi.alt=im.alt;z.classList.add('on');});z.onclick=function(){z.classList.remove('on');};document.addEventListener('keydown',function(e){if(e.key==='Escape')z.classList.remove('on');});})();</script>
 <script>(function(){
   function open(w){ if(innerWidth>640) return; var o=document.createElement('div'); o.className='wzoom wpic'; o.style.cssText='';
     var s=w.querySelector('svg:not(.mob)')||w.querySelector('svg'); o.innerHTML='<button type="button" aria-label="Close">✕</button><div class="wz"><div>'+s.outerHTML+'</div></div>';
