@@ -9,6 +9,7 @@ and copied here by `munka/mkdeploy.py`.
 | `index.html` / `hu.html` | product page, English / Hungarian |
 | `web.html` / `web_hu.html` | the web interface of the module |
 | `system.html` | animated system diagram (`?lang=hu`, `?embed`) |
+| `oled/oled_sim.js` | front panel simulator of the product page (#panel-demo, source `munka/oled/oled_sim.js`) |
 | `docs/hu/` | user manual of the web interface (Hungarian), built by `mkdocs.py` from `munka/site/docs/hu/*.md` |
 | `ai.js` | chat widget of the website assistant (`munka/ai`, its proxy runs on ai.aktiome.com) |
 | `r*/` | pictures |
