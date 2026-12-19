@@ -356,7 +356,30 @@
   .cbox h2 { font-size:clamp(28px, 3vw, 40px); margin:10px 0 12px; color:#fff; } .cbox .lead { color:#a7bccb; margin:0; max-width:640px; }
   .cbox .kicker { color:var(--cyan); }
   .cbtn { display:flex; gap:10px; flex-wrap:wrap; margin-top:26px; } .cbox .btn.sec { background:transparent; border-color:#2b4152; color:#dce8f0; } .cbox .btn.sec:hover { background:#13263a; }
-  .cmail { margin:18px 0 0; color:#7f93a4; font-size:14px; }
+  .cmail { margin:18px 0 0; color:#7f93a4; font-size:14px; } .cmail a { color:#dce8f0; }
+/* contact form (2026-12-19) */
+.cgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:46px; align-items:start; }
+.cform { display:grid; gap:14px; }
+.ckind { display:flex; flex-wrap:wrap; gap:8px; }
+.ckind label { cursor:pointer; } .ckind input { position:absolute; opacity:0; pointer-events:none; }
+.ckind span { display:inline-block; padding:8px 14px; border:1px solid #2b4152; border-radius:999px; color:#dce8f0; font-size:14px; }
+.ckind input:checked + span { background:var(--cyan); border-color:var(--cyan); color:#04161c; font-weight:600; }
+.ckind input:focus-visible + span { outline:2px solid #fff; outline-offset:2px; }
+.crow { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.cfield { display:grid; gap:6px; font-size:13.5px; color:#a7bccb; }
+.cfield input, .cfield textarea { font:inherit; font-size:15.5px; color:#fff; background:#0a1a24; border:1px solid #2b4152; border-radius:10px; padding:11px 13px; width:100%; box-sizing:border-box; }
+.cfield textarea { resize:vertical; min-height:120px; }
+.cfield input:focus, .cfield textarea:focus { outline:none; border-color:var(--cyan); }
+.cfield .bad { border-color:#ff7b72; }
+.chp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+.csend { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.csend .btn[disabled] { opacity:.6; cursor:wait; }
+.cstat { margin:0; font-size:14.5px; color:#a7bccb; } .cstat.ok { color:#7ee2b8; } .cstat.err { color:#ff9b93; }
+.cnote { margin:0; font-size:12.5px; color:#7f93a4; }
+.cform.done .ckind, .cform.done .crow, .cform.done .cfield, .cform.done .csend .btn { display:none; }
+.cform.done .cstat { font-size:17px; }
+@media (max-width:900px){ .cgrid { grid-template-columns:1fr; gap:26px; } }
+@media (max-width:560px){ .crow { grid-template-columns:1fr; } }
   @media (max-width:900px){ .cbox { padding:34px 24px; } }  /* inside: two processors + watchdogs */
   .inside { background:var(--bg); }
   .in-pic { background:#fff; border:1px solid var(--line); border-radius:22px; padding:18px; }
@@ -1159,11 +1182,36 @@
 </div></section>
 
 <section class="s contact" id="contact"><div class="wrap">
-  <div class="cbox">
+  <div class="cbox cgrid">
     <div><div class="kicker">Contact</div><h2>Interested?</h2>
       <p class="lead">Questions, a project, or would you like to test it in your house? Write to us.</p>
-      <div class="cbtn"><a class="btn pri" href="mailto:info@aktiome.com?subject=AktIOme">✉ Write to us</a><a class="btn sec" href="mailto:info@aktiome.com?subject=AktIOme%20%E2%80%93%20notify%20me">Let me know when it is available</a><a class="btn sec" href="mailto:info@aktiome.com?subject=AktIOme%20%E2%80%93%20tester">I would like to test it</a></div>
-      <p class="cmail">info@aktiome.com</p></div>
+      <p class="cmail">We answer by e-mail, usually within a few days.</p>
+      <p class="cmail">Or write directly: <a href="mailto:info@aktiome.com?subject=AktIOme">info@aktiome.com</a></p></div>
+    <!-- contact form: sent by ai.aktiome.com/api/contact (munka/ai/ai_proxy.py) to info@aktiome.com -->
+    <form class="cform" id="cform" data-endpoint="https://ai.aktiome.com/api/contact" novalidate>
+      <div class="ckind" role="radiogroup" aria-label="What is it about?">
+        <label><input type="radio" name="kind" value="question" checked><span>Question</span></label>
+        <label><input type="radio" name="kind" value="notify"><span>Let me know when it is available</span></label>
+        <label><input type="radio" name="kind" value="test"><span>I would like to test it</span></label>
+      </div>
+      <div class="crow">
+        <label class="cfield"><span>Name</span><input name="name" autocomplete="name" maxlength="100"></label>
+        <label class="cfield"><span>E-mail address *</span><input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+      </div>
+      <label class="cfield"><span>Message</span><textarea name="message" rows="5" maxlength="4000" placeholder="Your question, or a few words about your house"></textarea></label>
+      <label class="chp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="csend"><button class="btn pri" type="submit">✉ Send</button>
+        <p class="cstat" role="status" aria-live="polite"></p></div>
+      <p class="cnote">We use your name and e-mail address only to answer you. The website itself stores nothing.</p>
+      <div hidden>
+        <span data-m="ok">Thank you! Your message has arrived, we will answer by e-mail.</span>
+        <span data-m="email">Please give a valid e-mail address.</span>
+        <span data-m="msg">Please write a few words in the message.</span>
+        <span data-m="busy">Too many messages from here. Please try again later.</span>
+        <span data-m="fail">The message could not be sent. Please write directly to info@aktiome.com.</span>
+        <span data-m="sending">Sending…</span>
+      </div>
+    </form>
   </div>
 </div></section>
 
@@ -1207,7 +1255,7 @@ const STEPS = [
   { lb: [] }, { lb: ['oled','btn','led'] }, { lb: ['x8','x5'] }, { lb: ['x1','x2','x4'] }, { lb: ['x9','x11','x6','x3'] }, { lb: ['esp','sd'] } ];
 const VIEWS = [{"w": 2400, "h": 1600, "labels": {"oled": [0.494, 0.2975], "btn": [0.6252, 0.2428], "led": [0.1876, 0.4056], "x8": [0.3869, 0.6696], "x5": [0.5842, 0.568], "x1": [0.2132, 0.3879], "x2": [0.4115, 0.3147], "x4": [0.5803, 0.2524], "x9": [0.6794, 0.519], "x11": [0.7608, 0.4771], "x6": [0.8065, 0.4536], "x3": [0.857, 0.4275], "esp": [0.7136, 0.2182], "sd": [0.2338, 0.4466]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.4991, 0.4651], "btn": [0.6648, 0.4749], "led": [0.1646, 0.4475], "x8": [0.226, 0.8524], "x5": [0.4512, 0.8524], "x1": [0.2779, 0.3307], "x2": [0.5009, 0.3307], "x4": [0.7225, 0.3307], "x9": [0.5752, 0.8524], "x11": [0.6905, 0.8524], "x6": [0.7596, 0.8524], "x3": [0.8397, 0.8524], "esp": [0.7965, 0.4814], "sd": [0.1643, 0.5479]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.4991, 0.3179], "btn": [0.6592, 0.3073], "led": [0.1768, 0.3155], "x8": [0.2095, 0.5944], "x5": [0.4483, 0.5944], "x1": [0.2883, 0.3416], "x2": [0.5008, 0.3416], "x4": [0.7121, 0.3416], "x9": [0.5797, 0.5944], "x11": [0.7021, 0.5944], "x6": [0.7753, 0.5944], "x3": [0.8602, 0.5944], "esp": [0.7871, 0.3173], "sd": [0.1703, 0.3519]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.4907, 0.3043], "btn": [0.3195, 0.3038], "led": [0.8056, 0.2608], "x8": [0.6244, 0.268], "x5": [0.4588, 0.2993], "x1": [0.8245, 0.5033], "x2": [0.5659, 0.5717], "x4": [0.2693, 0.6502], "x9": [0.3613, 0.3178], "x11": [0.2662, 0.3357], "x6": [0.2072, 0.3469], "x3": [0.1366, 0.3603], "esp": [0.1778, 0.341], "sd": [0.751, 0.2182]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.5093, 0.2723], "btn": [0.6544, 0.3013], "led": [0.2536, 0.1998], "x8": [0.1577, 0.4485], "x5": [0.3381, 0.5201], "x1": [0.4044, 0.256], "x2": [0.592, 0.3078], "x4": [0.8101, 0.3679], "x9": [0.4509, 0.5648], "x11": [0.5661, 0.6104], "x6": [0.6403, 0.6399], "x3": [0.7321, 0.6762], "esp": [0.792, 0.3496], "sd": [0.2128, 0.2276]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.5005, 0.452], "btn": [0.5786, 0.5213], "led": [0.3527, 0.3194], "x8": [0.2724, 0.5258], "x5": [0.3694, 0.6214], "x1": [0.4644, 0.3394], "x2": [0.5808, 0.43], "x4": [0.7124, 0.5324], "x9": [0.4279, 0.679], "x11": [0.486, 0.7363], "x6": [0.5227, 0.7724], "x3": [0.5671, 0.8161], "esp": [0.6537, 0.5895], "sd": [0.3199, 0.3558]}}], EXT = 'webp';
 const LBL = {"oled": [0, 0, 0, "128 \u00d7 64 display"], "btn": [0, 0, 0, "UP \u00b7 DOWN \u00b7 ENTER"], "led": [0, 0, 0, "6 status LEDs"], "x8": [0, 0, 0, "Inputs I1\u2013I9"], "x5": [0, 0, 0, "I10\u2013I13 \u00b7 COM"], "x1": [0, 0, 0, "Relays 1\u20133"], "x2": [0, 0, 0, "Relays 4\u20136"], "x4": [0, 0, 0, "PWM 1\u20139"], "x9": [0, 0, 0, "RS-485"], "x11": [0, 0, 0, "DS18B20"], "x6": [0, 0, 0, "CAN"], "x3": [0, 0, 0, "24 V DC"], "esp": [0, 0, 0, "Wi-Fi \u00b7 ESP32"], "sd": [0, 0, 0, "microSD card"]};
-const N = STEPS.length, SRC = i => 'r/view' + i + '.' + EXT + '?v=1797702866';
+const N = STEPS.length, SRC = i => 'r/view' + i + '.' + EXT + '?v=1797706681';
 const mob = matchMedia('(max-width:900px)');
 const sticky = stage.parentNode, lay = document.createElement('div'); lay.className = 'lblay'; sticky.appendChild(lay);
 const shots = VIEWS.map((v, i) => {
@@ -1329,6 +1377,33 @@ addEventListener('DOMContentLoaded', function () {
   var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); go(); } }, { rootMargin: '300px' });
   io.observe(el);
 });
+// contact form (#contact): POST JSON to ai.aktiome.com/api/contact, which mails it to the info address
+(function () {
+  var f = document.getElementById('cform');
+  if (!f || !window.fetch) return;
+  var t0 = Date.now(), stat = f.querySelector('.cstat'), btn = f.querySelector('button[type=submit]');
+  var M = function (k) { var s = f.querySelector('[data-m="' + k + '"]'); return s ? s.textContent : k; };
+  var say = function (k, cls) { stat.textContent = M(k); stat.className = 'cstat ' + (cls || ''); };
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = function (n) { return (f.elements[n].value || '').trim(); };
+    var kind = (f.querySelector('input[name=kind]:checked') || {}).value || 'question';
+    f.elements.email.classList.remove('bad'); f.elements.message.classList.remove('bad');
+    if (!/^[^@\s<>"]+@[^@\s<>"]+\.[A-Za-z]{2,}$/.test(v('email'))) { f.elements.email.classList.add('bad'); f.elements.email.focus(); return say('email', 'err'); }
+    if (kind === 'question' && v('message').length < 5) { f.elements.message.classList.add('bad'); f.elements.message.focus(); return say('msg', 'err'); }
+    btn.disabled = true; say('sending');
+    fetch(f.dataset.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: kind, name: v('name'), email: v('email'), message: v('message'), website: v('website'),
+        elapsed: (Date.now() - t0) / 1000, lang: document.documentElement.lang === 'hu' ? 'hu' : 'en' }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.ok) { f.classList.add('done'); say('ok', 'ok'); f.reset(); }
+        else say(j.err === 'busy' ? 'busy' : j.err === 'invalid' ? 'email' : 'fail', 'err');
+      })
+      .catch(function () { say('fail', 'err'); })
+      .then(function () { btn.disabled = false; });
+  });
+})();
 </script>
 <script src="ai.js" defer data-endpoint="https://ai.aktiome.com/api/ask"></script>
 </body>
