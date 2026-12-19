@@ -30,7 +30,7 @@
   .brand svg { width:34px; height:34px; } .brand b { color:var(--teal); font-weight:700; }
   nav { display:flex; gap:18px; margin-left:auto; font-size:14.5px; }
   nav a { text-decoration:none; color:#33404e; white-space:nowrap; } nav a:hover { color:var(--teal); }
-  header .btn { padding:8px 16px; font-size:14px; }
+  header .btn { padding:8px 16px; font-size:14px; } .lang, .thm, header .btn { flex-shrink:0; }
   /* language switch */
   .lang { display:flex; border:1px solid #c9d2dc; border-radius:9px; overflow:hidden; font-size:13px; font-weight:600; margin-left:4px; }
   .lang a { padding:6px 10px; text-decoration:none; color:#55626f; } .lang a.on { background:var(--ink); color:#fff; }
@@ -428,6 +428,8 @@
     if(e.key==='Enter'){ location.href=a[Math.max(cur,0)].getAttribute('href'); } };
   q.onblur=function(){ setTimeout(function(){ r.classList.remove('on'); },200); };
   r.addEventListener('click',function(){ document.body.classList.remove('menu'); });
+  var qs=new URLSearchParams(location.search).get('q');          // ?q=… from the product page search box
+  if(qs){ if(innerWidth<=820) document.body.classList.add('menu'); q.value=qs; q.focus(); q.oninput(); }
   var hs=[].slice.call(document.querySelectorAll('article h2[id]')), ts=document.querySelectorAll('.toc a');
   if(ts.length){ var f=function(){ var on=hs[0].id; hs.forEach(function(h){ if(h.getBoundingClientRect().top<140) on=h.id; });
     ts.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href')==='#'+on); }); }; addEventListener('scroll',f,{passive:true}); f(); }
