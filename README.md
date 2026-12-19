@@ -1,13 +1,12 @@
 # AktIOme website (aktiome.com)
 
 Static site served by GitHub Pages. **Do not edit the pages here**: they are built in the AktIOme_kepek work folder
-(`munka/site/site_tpl.html`, `web_tpl.html`, Hungarian texts in `munka/site/hu.py`, built by `mksite_r.py` / `mkweb.py`)
+(`munka/site/site_tpl.html`, Hungarian texts in `munka/site/hu.py`, built by `mksite_r.py`)
 and copied here by `munka/mkdeploy.py`.
 
 | File | Page |
 |---|---|
 | `index.html` / `hu.html` | product page, English / Hungarian |
-| `web.html` / `web_hu.html` | the web interface of the module |
 | `system.html` | animated system diagram (`?lang=hu`, `?embed`) |
 | `oled/oled_sim.js` | front panel simulator of the product page (#panel-demo, source `munka/oled/oled_sim.js`) |
 | `docs/hu/` | user manual of the web interface (Hungarian), built by `mkdocs.py` from `munka/site/docs/hu/*.md` |
