@@ -435,5 +435,14 @@
   document.querySelectorAll('.fb button').forEach(function(b){ b.onclick=function(){ b.parentNode.textContent='Köszönjük!'; }; });
 })();
 </script>
+<script>
+// page view counter (no cookies, no IP stored): ai.aktiome.com/api/hit, statistics on ai.aktiome.com/stats
+(function () { try {
+  if (navigator.webdriver || !navigator.sendBeacon) return;
+  var r = ''; try { r = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+  navigator.sendBeacon('https://ai.aktiome.com/api/hit', new Blob([JSON.stringify({ p: location.pathname, r: r,
+    m: matchMedia('(max-width:700px)').matches ? 1 : 0 })], { type: 'text/plain' }));
+} catch (e) {} })();
+</script>
 </body>
 </html>
