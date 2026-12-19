@@ -178,6 +178,7 @@ function Sim(o) {
 	this.offMs = o.offMs || 600000;
 	this.clearHoldMs = (o.clearHoldMs != null) ? o.clearHoldMs : 30000;		// ERR_CLEAR_HOLD_MS
 	this.frozen = !!o.frozen;
+	this.jumpOnError = !!o.jumpOnError;		// a new ERROR opens the Errors page from any page (FUNKCIOK.md); else only from saver / off like ui_oled.c
 	this.fixedTime = o.fixedTime || null;
 	this.fb = new Uint8Array(W * H);
 	this.ver = 0;
@@ -1493,7 +1494,7 @@ P.oledService = function () {
 	var u = this.ui, st = this.st;
 	this.handleButtons();
 	if (u.restartAt && this.t >= u.restartAt) { this.resetCause = 'software'; this.warm = true; this.startMcu(true); return; }
-	if (this.errSerial !== u.lastErr && this.errAlarm() && u.scr !== 0) {		// new ERROR wakes a sleeping screen only
+	if (this.errSerial !== u.lastErr && this.errAlarm() && (u.scr !== 0 || this.jumpOnError)) {		// new ERROR: wakes a sleeping screen (and, with jumpOnError, leaves any page)
 		this.menuClose(); this.wake(); this.buildPages();
 		for (var i = 0; i < u.pages.length; i++) if (u.pages[i].type === P_ERRORS) u.cur = i;
 	}
@@ -1833,7 +1834,7 @@ function mount(el, opts) {
 	if (typeof el === 'string') el = document.querySelector(el);
 	injectCss();
 	var lang = opts.lang === 'en' ? 'en' : 'hu', T = TXT[lang];
-	var sim = new Sim({ saverMs: opts.saverMs, offMs: opts.offMs, clearHoldMs: opts.clearHoldMs, boot: opts.boot !== false, data: opts.data });
+	var sim = new Sim({ saverMs: opts.saverMs, offMs: opts.offMs, clearHoldMs: opts.clearHoldMs, boot: opts.boot !== false, data: opts.data, jumpOnError: opts.jumpOnError !== false });
 	var rootEl = document.createElement('div');
 	rootEl.className = opts.photo ? 'aktoled ao-photo' : 'aktoled';
 	rootEl.tabIndex = 0;
