@@ -116,6 +116,12 @@
   .side a { display:block; padding:6px 10px; margin-right:14px; border-radius:8px; text-decoration:none; font-size:14.5px; color:#33404e; }
   .side a:hover { background:var(--bg); } .side a.on { background:#e3f4f2; color:#0b7a70; font-weight:600; }
   .side a .ic { display:inline-block; width:24px; }
+  .sm { position:relative; } .sm > a { padding-right:38px; }
+  .sx { position:absolute; right:16px; top:2px; width:30px; height:30px; border:0; border-radius:8px; background:none; color:var(--soft); cursor:pointer; padding:0; }
+  .sx::before { content:""; display:block; width:7px; height:7px; margin:-3px auto 0; border-right:2px solid; border-bottom:2px solid; transform:rotate(45deg); transition:transform .15s; }
+  .sm.open .sx::before { transform:rotate(-135deg); margin-top:3px; } .sx:hover { background:rgba(13,148,136,.14); color:var(--teal); }
+  .sl { display:none; margin:3px 0 6px 21px; padding-left:7px; border-left:2px solid var(--line); } .sm.open .sl { display:block; }
+  .sl a { font-size:13.5px; padding:4px 8px; } .sl a.cur { color:var(--teal); font-weight:600; background:var(--bg); }
   /* article */
   article { padding:30px 0 80px; min-width:0; }
   .crumb { font-size:13px; color:var(--soft); } .crumb a { color:var(--soft); }
@@ -181,7 +187,7 @@
     .dwrap, .dwrap.home { grid-template-columns:1fr; gap:0; }
     .mbtn { display:flex; align-items:center; gap:8px; position:sticky; top:64px; z-index:6; margin:0 -28px; padding:11px 28px; background:rgba(255,255,255,.97); border:0; border-bottom:1px solid var(--line); font:inherit; font-size:14.5px; font-weight:600; width:calc(100% + 56px); text-align:left; color:inherit; cursor:pointer; }
     .side { display:none; position:static; height:auto; overflow:visible; padding:16px 0 22px; border:0; border-bottom:1px solid var(--line); } body.menu .side { display:block; }
-    .side a, .srch { margin-right:0; }
+    .side a, .srch { margin-right:0; } .sx { right:2px; top:0; width:40px; height:36px; } .sl a { padding:8px; font-size:14.5px; }
     .two { grid-template-columns:1fr; } .two .phone { order:0; max-width:250px; } .cards { grid-template-columns:1fr; } nav { display:none; }
   }
   @media (max-width:640px){
@@ -274,7 +280,7 @@
 <a href="solar_diverter.html"><span class="ic">☀</span>Napelemes többlet (Solar diverter)</a>
 <a href="irrigation.html"><span class="ic">💧</span>Öntözés</a>
 <h6>Beállítás</h6>
-<a href="io_config.html"><span class="ic">🔌</span>Eszközök (IO Config)</a>
+<div class="sm"><a href="io_config.html"><span class="ic">🔌</span>Eszközök (IO Config)</a><button type="button" class="sx" aria-expanded="false" aria-label="Eszközök (IO Config): almenü"></button><div class="sl"><a href="io_config.html#relay"><span class="ic">💡</span>Relé</a><a href="io_config.html#dimmer"><span class="ic">🔆</span>Szabályozható lámpa</a><a href="io_config.html#rgb-cct"><span class="ic">🌈</span>RGB és CCT LED</a><a href="io_config.html#shutter"><span class="ic">🪟</span>Redőny</a><a href="io_config.html#thermostat"><span class="ic">🌡️</span>Termosztát</a><a href="io_config.html#binary"><span class="ic">🚪</span>Érzékelő bemenet</a><a href="io_config.html#pulse"><span class="ic">📊</span>Impulzusmérő</a><a href="io_config.html#remote"><span class="ic">📡</span>Távoli eszköz</a><a href="solar_diverter.html"><span class="ic">☀️</span>Napelemes többlet</a><a href="irrigation.html"><span class="ic">💧</span>Öntözési zóna</a></div></div>
 <a href="rules.html"><span class="ic">⎇</span>Szabályok (Rules)</a>
 <a href="config.html"><span class="ic">📝</span>Config szerkesztő</a>
 <a href="temperatures.html"><span class="ic">🌡</span>Hőmérők</a>
@@ -400,10 +406,13 @@
   r.addEventListener('click',function(){ document.body.classList.remove('menu'); });
   var qs=new URLSearchParams(location.search).get('q');          // ?q=… from the product page search box
   if(qs){ if(innerWidth<=820) document.body.classList.add('menu'); q.value=qs; q.focus(); q.oninput(); }
-  var hs=[].slice.call(document.querySelectorAll('article h2[id]')), ts=document.querySelectorAll('.toc a');
+  document.querySelectorAll('.sx').forEach(function(b){ b.onclick=function(){ b.setAttribute('aria-expanded', b.parentNode.classList.toggle('open')); }; });
+  document.querySelectorAll('.sl a').forEach(function(a){ a.addEventListener('click',function(){ document.body.classList.remove('menu'); }); });
+  var hs=[].slice.call(document.querySelectorAll('article h2[id]')), ts=document.querySelectorAll('.toc a'), sl=document.querySelectorAll('.sm.open .sl a');
   if(ts.length){ var f=function(){ var on=hs[0].id; hs.forEach(function(h){ if(h.getBoundingClientRect().top<140) on=h.id; });
-    ts.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href')==='#'+on); }); }; addEventListener('scroll',f,{passive:true}); f(); }
-  var sd=document.getElementById('side'), sa=sd.querySelector('a.on'); if(sa && sa.offsetTop>sd.clientHeight*.6) sd.scrollTop=sa.offsetTop-sd.clientHeight/2;
+    ts.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href')==='#'+on); });
+    sl.forEach(function(a){ a.classList.toggle('cur', a.hash==='#'+on); }); }; addEventListener('scroll',f,{passive:true}); f(); }
+  var sd=document.getElementById('side'), sa=sd.querySelector('a.on'); if(sa){ var sy=sa.getBoundingClientRect().top-sd.getBoundingClientRect().top+sd.scrollTop; if(sy>sd.clientHeight*.6) sd.scrollTop=sy-sd.clientHeight*(sa.parentNode.className==='sm open'?.3:.5); }
   document.querySelectorAll('.fb button').forEach(function(b){ b.onclick=function(){ b.parentNode.textContent='Köszönjük!'; }; });
 })();
 </script>
