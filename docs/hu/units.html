@@ -187,8 +187,9 @@
     .dwrap, .dwrap.home { grid-template-columns:1fr; gap:0; }
     .mbtn { display:flex; align-items:center; gap:8px; position:sticky; top:64px; z-index:6; margin:0 -28px; padding:11px 28px; background:rgba(255,255,255,.97); border:0; border-bottom:1px solid var(--line); font:inherit; font-size:14.5px; font-weight:600; width:calc(100% + 56px); text-align:left; color:inherit; cursor:pointer; }
     .side { display:none; position:static; height:auto; overflow:visible; padding:16px 0 22px; border:0; border-bottom:1px solid var(--line); } body.menu .side { display:block; }
-    .ui { white-space:normal; } .two > div { min-width:0; } article table td, article table code { overflow-wrap:anywhere; white-space:normal; }
+    .ui { white-space:normal; } .two > div { min-width:0; } article table td { overflow-wrap:break-word; white-space:normal; } article table code, article table .ui { overflow-wrap:anywhere; white-space:normal; }
     .side a, .srch { margin-right:0; } .sx { right:2px; top:0; width:40px; height:36px; } .sl a { padding:8px; font-size:14.5px; }
+    article h2, article h3 { scroll-margin-top:124px; }
     .two { grid-template-columns:1fr; } .two .phone { order:0; max-width:250px; } .cards { grid-template-columns:1fr; } nav { display:none; }
   }
   @media (max-width:640px){
@@ -249,7 +250,7 @@
 
 <span>Akt<b>IO</b>me</span></a>
   <nav><a href="../../hu.html">Áttekintés</a><a class="on" href="index.html">Kézikönyv</a></nav>
-  <div class="lang"><a href="#" title="Az angol változat később" style="opacity:.45;pointer-events:none">EN</a><a class="on" href="index.html">HU</a></div><button class="thm" type="button" onclick="aktTheme()" title="Világos / sötét mód" aria-label="Világos / sötét mód"></button>
+  <div class="lang"><a class="lsw" lang="en" href="../en/units.html">EN</a><a class="on" href="units.html">HU</a></div><button class="thm" type="button" onclick="aktTheme()" title="Világos / sötét mód" aria-label="Világos / sötét mód"></button>
   <a class="btn pri" href="../../hu.html#contact">Kapcsolat</a>
 </div></header>
 
@@ -423,7 +424,7 @@
 <figure class="shot"><img src="../../r_web/doc_un2_ctl.webp" width="2138" height="1050" alt="A Control oldal a tetőtérrel: a lámpa és a redőny a Unit 1 eszköze, a U1 jelölés mutatja" loading="lazy"></figure><p class="cap">A Control oldal a tetőtérrel: a lámpa és a redőny a Unit 1 eszköze, a U1 jelölés mutatja</p>
 <p>Ha egy egység nem érhető el, az eszközei szürkék és nem kapcsolhatók. A gazda egységen távoli címmel felvett eszköz (például a garázslámpa) nem kap jelölést, mert az a megnyitott egység saját eszköze.</p>
 <h2 id="troubleshooting">Hibakeresés</h2>
-<table class="k"><tr><th>Jelenség</th><th>Ok és teendő</th></tr><tr><td>A másik egység nem jelenik meg</td><td>CAN vezeték (CAN-H, CAN-L felcserélve?), lezárás a két végen, mindenhol ugyanaz a bitráta, <b>Unit link</b> = on, <b>CAN mode</b> = normal.</td></tr><tr><td>„Duplicate unit ID”</td><td>Két egység ugyanazzal a számmal. Az egyiknek adjon másik számot a saját webes felületén.</td></tr><tr><td>CAN bus: passive vagy bus-off</td><td>Rossz vagy hiányzó lezárás, eltérő bitráta, laza vezeték.</td></tr><tr><td>Egy eszköz „rejected”</td><td>A másik egységen ezt a csatornát már egy ottani eszköz használja. Válasszon szabad csatornát, vagy törölje az ottani eszközt.</td></tr><tr><td>Az egységválasztó nem látszik</td><td>Nincs másik egység a buszon, vagy a vezérlő firmware túl régi (<a href="update.html">Frissítés</a>).</td></tr><tr><td>Másik egység LED-je csak ki-be kapcsol</td><td>Az eszköz típusa <b>Dimmer</b> (vagy RGB / CCT) legyen, ne Relay. A Units oldal rácsa a fényerőt nem mutatja, ez nem hiba.</td></tr><tr><td>Egységszám-csere után a gombok rossz lámpát kapcsolnak</td><td>A számot a weboldalon írták át, a címek a régi számmal maradtak. A <span class="ui">Config</span> oldalon javítsa a saját címeket (például <code>S0.</code> → <code>S1.</code>), legközelebb a kijelző <b>Unit ID</b> menüjét használja.</td></tr><tr><td>„does not allow this over CAN”</td><td>A másik egységen <code>remote = off</code> vagy <code>config</code> van beállítva (<a href="#remote-allow">lásd fent</a>).</td></tr><tr><td>„Unit protocol diff”</td><td>Frissítse az összes egységet ugyanarra a firmware-re.</td></tr></table>
+<table class="k"><tr><th>Jelenség</th><th>Ok és teendő</th></tr><tr><td>A másik egység nem jelenik meg</td><td>CAN vezeték (CAN-H, CAN-L felcserélve?), lezárás a két végen, mindenhol ugyanaz a bitráta, <b>Unit link</b> = on, <b>CAN mode</b> = normal.</td></tr><tr><td>„Duplicate unit ID”</td><td>Két egység ugyanazzal a számmal. Az egyiknek adjon másik számot a kijelzőjén (menü → <b>Unit ID</b>).</td></tr><tr><td>CAN bus: passive vagy bus-off</td><td>Rossz vagy hiányzó lezárás, eltérő bitráta, laza vezeték.</td></tr><tr><td>Egy eszköz „rejected”</td><td>A másik egységen ezt a csatornát már egy ottani eszköz használja. Válasszon szabad csatornát, vagy törölje az ottani eszközt.</td></tr><tr><td>Az egységválasztó nem látszik</td><td>Nincs másik egység a buszon, vagy a vezérlő firmware túl régi (<a href="update.html">Frissítés</a>).</td></tr><tr><td>Másik egység LED-je csak ki-be kapcsol</td><td>Az eszköz típusa <b>Dimmer</b> (vagy RGB / CCT) legyen, ne Relay. A Units oldal rácsa a fényerőt nem mutatja, ez nem hiba.</td></tr><tr><td>Egységszám-csere után a gombok rossz lámpát kapcsolnak</td><td>A számot a weboldalon írták át, a címek a régi számmal maradtak. A <span class="ui">Config</span> oldalon javítsa a saját címeket (például <code>S0.</code> → <code>S1.</code>), legközelebb a kijelző <b>Unit ID</b> menüjét használja.</td></tr><tr><td>„does not allow this over CAN”</td><td>A másik egységen <code>remote = off</code> vagy <code>config</code> van beállítva (<a href="#remote-allow">lásd fent</a>).</td></tr><tr><td>„Unit protocol diff”</td><td>Frissítse az összes egységet ugyanarra a firmware-re.</td></tr></table>
 <div class="pn"><a href="mqtt_ha.html"><small>‹ Előző</small><b>Home Assistant és MQTT</b></a><a class="nx" href="errors_events.html"><small>Következő ›</small><b>Hibák és események</b></a></div>
 <div class="fb">Hasznos volt ez az oldal? <button type="button">👍 Igen</button><button type="button">👎 Nem</button></div>
 </article>
@@ -485,6 +486,7 @@
     if(e.key==='Enter'){ location.href=a[Math.max(cur,0)].getAttribute('href'); } };
   q.onblur=function(){ setTimeout(function(){ r.classList.remove('on'); },200); };
   r.addEventListener('click',function(){ document.body.classList.remove('menu'); });
+  document.querySelectorAll('.lsw').forEach(function(a){ a.addEventListener('click',function(){ a.href=a.href.split('#')[0]+location.hash; }); });   // same place in the other language
   var qs=new URLSearchParams(location.search).get('q');          // ?q=… from the product page search box
   if(qs){ if(innerWidth<=820) document.body.classList.add('menu'); q.value=qs; q.focus(); q.oninput(); }
   document.querySelectorAll('.sx').forEach(function(b){ b.onclick=function(){ var l=b.nextElementSibling, p=b.previousElementSibling.getAttribute('href')+'#';

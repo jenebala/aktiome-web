@@ -187,8 +187,9 @@
     .dwrap, .dwrap.home { grid-template-columns:1fr; gap:0; }
     .mbtn { display:flex; align-items:center; gap:8px; position:sticky; top:64px; z-index:6; margin:0 -28px; padding:11px 28px; background:rgba(255,255,255,.97); border:0; border-bottom:1px solid var(--line); font:inherit; font-size:14.5px; font-weight:600; width:calc(100% + 56px); text-align:left; color:inherit; cursor:pointer; }
     .side { display:none; position:static; height:auto; overflow:visible; padding:16px 0 22px; border:0; border-bottom:1px solid var(--line); } body.menu .side { display:block; }
-    .ui { white-space:normal; } .two > div { min-width:0; } article table td, article table code { overflow-wrap:anywhere; white-space:normal; }
+    .ui { white-space:normal; } .two > div { min-width:0; } article table td { overflow-wrap:break-word; white-space:normal; } article table code, article table .ui { overflow-wrap:anywhere; white-space:normal; }
     .side a, .srch { margin-right:0; } .sx { right:2px; top:0; width:40px; height:36px; } .sl a { padding:8px; font-size:14.5px; }
+    article h2, article h3 { scroll-margin-top:124px; }
     .two { grid-template-columns:1fr; } .two .phone { order:0; max-width:250px; } .cards { grid-template-columns:1fr; } nav { display:none; }
   }
   @media (max-width:640px){
@@ -249,7 +250,7 @@
 
 <span>Akt<b>IO</b>me</span></a>
   <nav><a href="../../hu.html">Áttekintés</a><a class="on" href="index.html">Kézikönyv</a></nav>
-  <div class="lang"><a href="#" title="Az angol változat később" style="opacity:.45;pointer-events:none">EN</a><a class="on" href="index.html">HU</a></div><button class="thm" type="button" onclick="aktTheme()" title="Világos / sötét mód" aria-label="Világos / sötét mód"></button>
+  <div class="lang"><a class="lsw" lang="en" href="../en/boiler_pumps.html">EN</a><a class="on" href="boiler_pumps.html">HU</a></div><button class="thm" type="button" onclick="aktTheme()" title="Világos / sötét mód" aria-label="Világos / sötét mód"></button>
   <a class="btn pri" href="../../hu.html#contact">Kapcsolat</a>
 </div></header>
 
@@ -334,8 +335,8 @@
 <ol class="steps"><li>Az első fűtési igényre a kazán <b>Waiting</b>: kivárja a <b>Wait before the boiler starts</b> időt (a szelepek addig nyitnak), és ha nemrég állt le, a <b>Boiler stays off at least</b> maradékát is. A kettő közül a hosszabb számít.</li><li>Utána <b>Running</b>: a relé zár, a kazán indul.</li><li>Ha egyik zóna sem kér: a kazán leáll (de ha van <b>Boiler runs at least</b>, legalább addig megy), és a szivattyúk utánfutásba kezdenek.</li><li>Leállás után legalább a <b>Boiler stays off at least</b> ideig nem indul újra, hogy ne kapcsolgasson túl sűrűn.</li></ol>
 <p>Egy hűtő termosztát (Cooling módban) a kör szivattyúját indítja, a kazánt nem.</p>
 <h3 id="timeline">Egy reggel a példa házban</h3>
-<p>A példa házban (<a href="ex_boiler.html">Példa: kazán és három kör</a>) a kazán várakozása 180 s, a szivattyúké 120 s, az utánfutás 180 s, a kazán legrövidebb kikapcsolt ideje 300 s (alapértékek).</p>
-<table class="k"><tr><th>Idő</th><th>Mi történik</th><th>A kártyán</th></tr><tr><td>05:10</td><td>A nappali padlófűtése a heti terv szerint korábban indul: a termosztát reléje bekapcsol, a szelepfej nyit.</td><td>Kazán: <b>Waiting</b>, „Starts in 3:00”; Földszint szivattyú: <b>Waiting</b>, „Starts in 2:00”</td></tr><tr><td>05:12</td><td>A földszinti szivattyú elindul.</td><td>Földszint: <b>Running</b>, „1 of 2 zones ask”</td></tr><tr><td>05:13</td><td>A kazán elindul.</td><td>Kazán: <b>Running</b>, „1 zone asks for heat”</td></tr><tr><td>05:30–06:10</td><td>A konyha, a hálószoba és a garázs is kér. A garázs szivattyúja kivárja a 2 percet; a kazán közben végig megy.</td><td>lásd az első képet lent</td></tr><tr><td>08:00</td><td>A terv Eco-ra vált, a szobák sorban leállnak. Az utolsó után a kazán leáll.</td><td>Kazán: <b>Off</b>, „may start again in 5:00 (min. off time)”; szivattyúk: <b>Run-on 3:00</b></td></tr><tr><td>08:03</td><td>Az utánfutás vége, minden szivattyú leáll.</td><td>minden <b>Off</b></td></tr></table>
+<p>A példa házban (<a href="ex_boiler.html">Példa: kazán és három kör</a>) a kazán várakozása 180 s, a szivattyúké 120 s; az utánfutás 180 s és a kazán legrövidebb kikapcsolt ideje 300 s az alapérték.</p>
+<table class="k"><tr><th>Idő</th><th>Mi történik</th><th>A kártyán</th></tr><tr><td>05:10</td><td>A nappali padlófűtése a heti terv szerint korábban indul: a termosztát reléje bekapcsol, a szelepfej nyit.</td><td>Kazán: <b>Waiting</b>, „Starts in 3:00”; Földszint szivattyú: <b>Waiting</b>, „Starts in 2:00”</td></tr><tr><td>05:12</td><td>A földszinti szivattyú elindul.</td><td>Földszint: <b>Running</b>, „1 of 2 zones ask”</td></tr><tr><td>05:13</td><td>A kazán elindul.</td><td>Kazán: <b>Running</b>, „1 zone asks for heat”</td></tr><tr><td>05:30–06:10</td><td>A konyha, a hálószoba és a garázs is kér. A garázs szivattyúja kivárja a 2 percet; a kazán közben végig megy.</td><td>lásd <a href="#card">a kártya képét</a></td></tr><tr><td>08:00</td><td>A terv Eco-ra vált, a szobák sorban leállnak. Az utolsó után a kazán leáll.</td><td>Kazán: <b>Off</b>, „may start again in 5:00 (min. off time)”; szivattyúk: <b>Run-on 3:00</b></td></tr><tr><td>08:03</td><td>Az utánfutás vége, minden szivattyú leáll.</td><td>minden <b>Off</b></td></tr></table>
 <figure class="shot"><img src="../../r_web/doc_boil_wait.webp" width="2113" height="714" alt="Reggel 05:12: a kazán és a földszinti szivattyú még vár, a szelepek nyitnak" loading="lazy"></figure><p class="cap">Reggel 05:12: a kazán és a földszinti szivattyú még vár, a szelepek nyitnak</p>
 <h2 id="card">A kártya a Fűtés oldalon</h2>
 <p>A <span class="ui">🛠️ Setup</span> → <span class="ui">Heating</span> oldalon az összesítő és az <b>All rooms</b> gombok alatt, a szobák kártyái fölött van a <b>Boiler &amp; pumps</b> kártya. Másodpercenként számol vissza, és 3 másodpercenként frissül a vezérlőből.</p>
@@ -496,6 +497,7 @@ WHILE heat:garage_heat <span class="a">-&gt;</span> garage_fan ON        <span c
     if(e.key==='Enter'){ location.href=a[Math.max(cur,0)].getAttribute('href'); } };
   q.onblur=function(){ setTimeout(function(){ r.classList.remove('on'); },200); };
   r.addEventListener('click',function(){ document.body.classList.remove('menu'); });
+  document.querySelectorAll('.lsw').forEach(function(a){ a.addEventListener('click',function(){ a.href=a.href.split('#')[0]+location.hash; }); });   // same place in the other language
   var qs=new URLSearchParams(location.search).get('q');          // ?q=… from the product page search box
   if(qs){ if(innerWidth<=820) document.body.classList.add('menu'); q.value=qs; q.focus(); q.oninput(); }
   document.querySelectorAll('.sx').forEach(function(b){ b.onclick=function(){ var l=b.nextElementSibling, p=b.previousElementSibling.getAttribute('href')+'#';

@@ -187,8 +187,9 @@
     .dwrap, .dwrap.home { grid-template-columns:1fr; gap:0; }
     .mbtn { display:flex; align-items:center; gap:8px; position:sticky; top:64px; z-index:6; margin:0 -28px; padding:11px 28px; background:rgba(255,255,255,.97); border:0; border-bottom:1px solid var(--line); font:inherit; font-size:14.5px; font-weight:600; width:calc(100% + 56px); text-align:left; color:inherit; cursor:pointer; }
     .side { display:none; position:static; height:auto; overflow:visible; padding:16px 0 22px; border:0; border-bottom:1px solid var(--line); } body.menu .side { display:block; }
-    .ui { white-space:normal; } .two > div { min-width:0; } article table td, article table code { overflow-wrap:anywhere; white-space:normal; }
+    .ui { white-space:normal; } .two > div { min-width:0; } article table td { overflow-wrap:break-word; white-space:normal; } article table code, article table .ui { overflow-wrap:anywhere; white-space:normal; }
     .side a, .srch { margin-right:0; } .sx { right:2px; top:0; width:40px; height:36px; } .sl a { padding:8px; font-size:14.5px; }
+    article h2, article h3 { scroll-margin-top:124px; }
     .two { grid-template-columns:1fr; } .two .phone { order:0; max-width:250px; } .cards { grid-template-columns:1fr; } nav { display:none; }
   }
   @media (max-width:640px){
@@ -249,7 +250,7 @@
 
 <span>Akt<b>IO</b>me</span></a>
   <nav><a href="../../hu.html">Áttekintés</a><a class="on" href="index.html">Kézikönyv</a></nav>
-  <div class="lang"><a href="#" title="Az angol változat később" style="opacity:.45;pointer-events:none">EN</a><a class="on" href="index.html">HU</a></div><button class="thm" type="button" onclick="aktTheme()" title="Világos / sötét mód" aria-label="Világos / sötét mód"></button>
+  <div class="lang"><a class="lsw" lang="en" href="../en/phone.html">EN</a><a class="on" href="phone.html">HU</a></div><button class="thm" type="button" onclick="aktTheme()" title="Világos / sötét mód" aria-label="Világos / sötét mód"></button>
   <a class="btn pri" href="../../hu.html#contact">Kapcsolat</a>
 </div></header>
 
@@ -523,6 +524,7 @@
     if(e.key==='Enter'){ location.href=a[Math.max(cur,0)].getAttribute('href'); } };
   q.onblur=function(){ setTimeout(function(){ r.classList.remove('on'); },200); };
   r.addEventListener('click',function(){ document.body.classList.remove('menu'); });
+  document.querySelectorAll('.lsw').forEach(function(a){ a.addEventListener('click',function(){ a.href=a.href.split('#')[0]+location.hash; }); });   // same place in the other language
   var qs=new URLSearchParams(location.search).get('q');          // ?q=… from the product page search box
   if(qs){ if(innerWidth<=820) document.body.classList.add('menu'); q.value=qs; q.focus(); q.oninput(); }
   document.querySelectorAll('.sx').forEach(function(b){ b.onclick=function(){ var l=b.nextElementSibling, p=b.previousElementSibling.getAttribute('href')+'#';
