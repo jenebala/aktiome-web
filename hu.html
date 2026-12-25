@@ -586,7 +586,7 @@
     <div class="card hero on" data-i="0">
       <div class="kicker">AktIOme Controller</div>
       <h1>Az egész ház és az energiája, egy DIN&#8209;sínes modulban.</h1>
-      <div class="hchips"><span>IO-logikák</span><span>DS18B20 érzékelők</span><span>CAN · JK / Daly BMS</span><span>RS-485 Modbus</span><span>PWM fényerő</span><span>MQTT · Home Assistant</span><span>Wi-Fi · web</span><span>AktIOme Cloud</span></div>
+      <div class="hchips"><span>IO-logikák</span><span>DS18B20 érzékelők</span><span>CAN · JK / Daly BMS</span><span>RS-485 Modbus</span><span>PWM fényerő</span><span><a href="#mqtt">2 × MQTT · Home Assistant</a></span><span>Wi-Fi · web</span><span>AktIOme Cloud</span></div>
       <p>Kompakt vezérlő az elosztószekrénybe. Kezeli a fali nyomógombokat, lámpákat, LED-szalagokat, redőnyöket és termosztátokat. RS-485-ön olvassa a fogyasztásmérőket és a hibrid invertereket, CAN-en vagy RS-485-ön a JK és Daly BMS akkupakkokat. Beépített Wi-Fi, MQTT és webes felület.</p>
       <div class="cta"><a class="btn pri" href="#features">Mire képes?</a><a class="btn sec" href="#system">A teljes rendszer</a><a class="btn sec" href="#panel-demo">Próbáld ki a kijelzőt</a></div>
       <div class="stats"><p class="sth">Egy AktIOme Controller</p><div><b>13</b><span>bemenet</span><em>EXTIO-val akár 65</em></div><div><b>6</b><span>relé</span><em>EXTIO-val akár 42</em></div><div><b>9</b><span>PWM csatorna</span><em>EXTIO-val akár 45</em></div><div><b>4</b><span>busz + Wi-Fi</span><em>CAN-en akár 8 egység</em></div></div>
@@ -605,6 +605,80 @@
     <div class="scrollhint" id="hint">Görgess tovább</div>
   </div>
 </section>
+
+<!-- mqtt2 --><style>
+  .mq { padding-bottom:40px !important; }
+  .mq-two { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  .mq-c { background:#fff; border:1px solid var(--line); border-radius:22px; padding:22px 26px 26px; box-shadow:0 20px 50px rgba(15,30,50,.07); display:flex; flex-direction:column; }
+  .mq-c > svg { width:100%; height:auto; display:block; margin-bottom:18px; }
+  .mq-c h3 { font-size:23px; margin:0 0 8px; display:flex; align-items:center; gap:11px; flex-wrap:wrap; }
+  .mq-c h3 i { font-style:normal; width:30px; height:30px; border-radius:50%; background:var(--mc); color:#fff; font-size:15px; display:grid; place-items:center; flex:none; }
+  .mq-c p { margin:0; color:var(--soft); font-size:16px; line-height:1.6; }
+  .mq-t { display:flex; flex-wrap:wrap; gap:8px; padding-top:16px; }
+  .mq-t span { font-size:13.5px; font-weight:600; padding:5px 12px; border-radius:999px; color:var(--mc); background:var(--mb); }
+  .mq-l { --mc:#2563eb; --mb:#e8effd; } .mq-r { --mc:#0b7d73; --mb:#e2f4f2; }
+  .mq-both { margin-top:28px; background:#fff; border:1px solid var(--line); border-radius:22px; padding:24px 26px; display:grid; grid-template-columns:.9fr 1.1fr; gap:34px; align-items:center; }
+  .mq-both h3 { margin:0 0 8px; font-size:21px; } .mq-both p { margin:0; color:var(--soft); font-size:16px; line-height:1.6; }
+  .mq-both img { display:block; width:100%; height:auto; border-radius:12px; border:1px solid var(--line); cursor:zoom-in; }
+  .mq svg .hs { fill:#f4f7fa; stroke:#c9d2dc; stroke-width:2; } .mq svg .bx { fill:#fff; stroke:#c3ccd6; stroke-width:1.5; }
+  .mq svg .t { fill:#0d1722; } .mq svg .s { fill:#566373; } .mq svg .m { fill:var(--mc); } .mq svg .ln { fill:none; stroke:var(--mc); stroke-width:2.6; stroke-dasharray:6 6; }
+  .mq svg .cd { fill:#ddf2ef; stroke:#0d9488; stroke-width:2; } .mq svg .of { fill:#c3ccd6; } .mq svg .pill { fill:var(--mc); }
+  .hchips a { color:inherit; text-decoration:none; }
+  @media (max-width:900px){ .mq-two, .mq-both { grid-template-columns:1fr; gap:20px; } .mq-c, .mq-both { padding:16px 16px 20px; } }
+  html[data-theme=dark] .mq-c, html[data-theme=dark] .mq-both { background:#111d27; box-shadow:none; }
+  html[data-theme=dark] .mq-l { --mc:#7fb0ff; --mb:#172a47; } html[data-theme=dark] .mq-r { --mc:#5eead4; --mb:#12302d; }
+  html[data-theme=dark] .mq-c h3 i, html[data-theme=dark] .mq svg .pt { color:#0b141c; fill:#0b141c; }
+  html[data-theme=dark] .mq svg .hs { fill:#15222e; stroke:#34485a; } html[data-theme=dark] .mq svg .bx { fill:#1b2836; stroke:#40536a; }
+  html[data-theme=dark] .mq svg .t { fill:#e6edf3; } html[data-theme=dark] .mq svg .s { fill:#a9b7c4; } html[data-theme=dark] .mq svg .cd { fill:#12302d; }
+  html[data-theme=dark] .mq svg .of { fill:#4b5b6b; }
+</style>
+<section class="s mq" id="mqtt"><div class="wrap">
+  <div class="shead"><div class="kicker">Két MQTT kapcsolat</div><h2>Egy otthonra, egy útközben</h2>
+    <p class="lead">A vezérlő egyszerre két MQTT kapcsolatot tud tartani. Használhatod az egyiket, mindkettőt vagy egyiket sem: a fali gombok és a szabályok ezek nélkül is működnek.</p></div>
+  <div class="mq-two">
+    <div class="mq-c mq-l"><svg viewBox="0 0 460 290" role="img" aria-label="Otthon: az AktIOme modul és a Home Assistant az otthoni hálózaton, MQTT-n beszél egymással, internet nélkül"><g font-family="system-ui,Segoe UI,sans-serif">
+      <path class="hs" d="M12 112 230 20l218 92v166H12z"/>
+      <text class="t" x="230" y="78" text-anchor="middle" font-size="16" font-weight="700">Otthoni hálózat</text>
+      <defs><clipPath id="mqm1"><rect x="28" y="126" width="172" height="94" rx="5"/></clipPath></defs><image href="r_web/mq_module.webp" x="28" y="126" width="172" height="94" clip-path="url(#mqm1)"/>
+      <text class="s" x="114" y="240" text-anchor="middle" font-size="13.5">AktIOme modul</text>
+      <rect class="bx" x="282" y="112" width="152" height="114" rx="10"/>
+      <text class="t" x="294" y="133" font-size="13.5" font-weight="700">Home Assistant</text>
+      <g font-size="12.5"><text class="s" x="294" y="159">Mennyezeti lámpa</text><text class="s" x="294" y="184">Redőny</text><text class="s" x="294" y="209">Fűtés</text>
+        <text class="t" x="423" y="184" text-anchor="end" font-weight="600">60 %</text><text class="t" x="423" y="209" text-anchor="end" font-weight="600">21.5 °C</text></g>
+      <rect class="pill" x="401" y="149" width="22" height="12" rx="6"/><circle cx="417" cy="155" r="4.4" fill="#fff"/>
+      <path id="mql" class="ln" d="M202 172H280"/><circle class="m" r="5"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#mql"/></animateMotion></circle><circle class="m" r="5"><animateMotion dur="2s" begin="-1s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#mql"/></animateMotion></circle>
+      <text class="m" x="241" y="158" text-anchor="middle" font-size="14" font-weight="700">MQTT</text>
+      <text class="m" x="230" y="265" text-anchor="middle" font-size="14" font-weight="600">internet nélkül is működik</text>
+    </g></svg>
+      <h3><i>1</i>Helyi MQTT</h3>
+      <p>A saját hálózatodon futó MQTT szerverhez (brókerhez) kapcsolódik, például a Home Assistantéhoz. A lámpák, redőnyök, termosztátok és érzékelők maguktól megjelennek benne, az adatok pedig a házban maradnak.</p>
+      <div class="mq-t"><span>Home Assistant, Node-RED</span><span>Nem kell hozzá internet</span><span>Ingyenes</span></div></div>
+    <div class="mq-c mq-r"><svg viewBox="0 0 460 290" role="img" aria-label="Otthonon kívül: a modul titkosított MQTT-n kapcsolódik az AktIOme Cloudhoz, a telefonos app bárhonnan vezérli a házat"><g font-family="system-ui,Segoe UI,sans-serif">
+      <path class="hs" d="M12 160 110 100l98 60v118H12z"/>
+      <text class="t" x="110" y="147" text-anchor="middle" font-size="15" font-weight="700">Otthon</text>
+      <defs><clipPath id="mqm2"><rect x="24" y="164" width="172" height="94" rx="5"/></clipPath></defs><image href="r_web/mq_module.webp" x="24" y="164" width="172" height="94" clip-path="url(#mqm2)"/>
+      <text class="s" x="110" y="273" text-anchor="middle" font-size="13">AktIOme modul</text>
+      <path class="cd" d="M184 74a34 34 0 0 1 64-15 27 27 0 0 1 46 23 23 23 0 0 1-6 46H190a27 27 0 0 1-6-54z"/>
+      <text class="m" x="238" y="106" text-anchor="middle" font-size="14.5" font-weight="700">AktIOme Cloud</text>
+      <path id="mqc1" class="ln" d="M210 214C240 214 244 180 244 130"/><path id="mqc2" class="ln" d="M312 104C326 106 330 112 342 120"/>
+      <circle class="m" r="5"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#mqc1"/></animateMotion></circle><circle class="m" r="5"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#mqc1"/></animateMotion></circle><circle class="m" r="5"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#mqc2"/></animateMotion></circle>
+      <rect class="pill" x="252" y="162" width="70" height="25" rx="12.5"/><text class="pt" x="287" y="179" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">🔒 TLS</text>
+      <text class="m" x="278" y="265" text-anchor="middle" font-size="14" font-weight="600">bárhonnan</text>
+      <defs><clipPath id="mqph"><rect x="350" y="28" width="98" height="218" rx="11"/></clipPath></defs>
+      <rect x="344" y="22" width="110" height="230" rx="16" fill="#0d1722" stroke="#3a4a5a"/>
+      <image href="r_web/app_remote.webp" x="350" y="28" width="98" height="218" preserveAspectRatio="xMidYMin slice" clip-path="url(#mqph)"/>
+      <text class="s" x="399" y="272" text-anchor="middle" font-size="13">telefonos app</text>
+    </g></svg>
+      <h3><i>2</i>AktIOme Cloud</h3>
+      <p>Titkosított kapcsolat a mi MQTT szerverünkhöz. A telefonodról bárhonnan látod és kapcsolod a házat, és értesítést is kapsz, a routeren semmit nem kell állítani. A helyére a saját MQTT szervered is beállítható.</p>
+      <div class="mq-t"><span>Telefonos app és értesítések</span><span>Távoli webes felület</span><span>Választható előfizetés</span></div></div>
+  </div>
+  <div class="mq-both"><div><h3>A kettő együtt</h3>
+      <p>A Home Assistant a helyi kapcsolaton megy, a telefonos app a felhőn. Ha elmegy az internet, a Home Assistant továbbra is kapcsolja a házat, a felhőkapcsolat pedig később magától helyreáll.</p></div>
+    <img src="r_web/mq_rows.webp" width="772" height="168" alt="A modul Connections kártyája: az AktIOme Cloud felé az MQTT Online, a Home Assistant felé a Local MQTT Connected" loading="lazy"></div>
+</div>
+<div class="wrap mmore"><a href="docs/hu/mqtt_ha.html#local"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8 7h8M8 11h6"/></svg><span>Részletesen a kézikönyvben: Home Assistant és MQTT</span></a></div></section>
+<!-- /mqtt2 -->
 
 <section class="s" id="features"><div class="wrap">
   <div class="shead"><div class="kicker">Mire képes</div><h2>Egy otthon mindennapi feladatai, egyetlen modulban</h2>
@@ -1264,7 +1338,7 @@ const STEPS = [
   { lb: [] }, { lb: ['oled','btn','led'] }, { lb: ['x8','x5'] }, { lb: ['x1','x2','x4'] }, { lb: ['x9','x11','x6','x3'] }, { lb: ['esp','sd'] } ];
 const VIEWS = [{"w": 2400, "h": 1600, "labels": {"oled": [0.494, 0.2975], "btn": [0.6252, 0.2428], "led": [0.1876, 0.4056], "x8": [0.3869, 0.6696], "x5": [0.5842, 0.568], "x1": [0.2132, 0.3879], "x2": [0.4115, 0.3147], "x4": [0.5803, 0.2524], "x9": [0.6794, 0.519], "x11": [0.7608, 0.4771], "x6": [0.8065, 0.4536], "x3": [0.857, 0.4275], "esp": [0.7136, 0.2182], "sd": [0.2338, 0.4466]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.4991, 0.4651], "btn": [0.6648, 0.4749], "led": [0.1646, 0.4475], "x8": [0.226, 0.8524], "x5": [0.4512, 0.8524], "x1": [0.2779, 0.3307], "x2": [0.5009, 0.3307], "x4": [0.7225, 0.3307], "x9": [0.5752, 0.8524], "x11": [0.6905, 0.8524], "x6": [0.7596, 0.8524], "x3": [0.8397, 0.8524], "esp": [0.7965, 0.4814], "sd": [0.1643, 0.5479]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.4991, 0.3179], "btn": [0.6592, 0.3073], "led": [0.1768, 0.3155], "x8": [0.2095, 0.5944], "x5": [0.4483, 0.5944], "x1": [0.2883, 0.3416], "x2": [0.5008, 0.3416], "x4": [0.7121, 0.3416], "x9": [0.5797, 0.5944], "x11": [0.7021, 0.5944], "x6": [0.7753, 0.5944], "x3": [0.8602, 0.5944], "esp": [0.7871, 0.3173], "sd": [0.1703, 0.3519]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.4907, 0.3043], "btn": [0.3195, 0.3038], "led": [0.8056, 0.2608], "x8": [0.6244, 0.268], "x5": [0.4588, 0.2993], "x1": [0.8245, 0.5033], "x2": [0.5659, 0.5717], "x4": [0.2693, 0.6502], "x9": [0.3613, 0.3178], "x11": [0.2662, 0.3357], "x6": [0.2072, 0.3469], "x3": [0.1366, 0.3603], "esp": [0.1778, 0.341], "sd": [0.751, 0.2182]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.5093, 0.2723], "btn": [0.6544, 0.3013], "led": [0.2536, 0.1998], "x8": [0.1577, 0.4485], "x5": [0.3381, 0.5201], "x1": [0.4044, 0.256], "x2": [0.592, 0.3078], "x4": [0.8101, 0.3679], "x9": [0.4509, 0.5648], "x11": [0.5661, 0.6104], "x6": [0.6403, 0.6399], "x3": [0.7321, 0.6762], "esp": [0.792, 0.3496], "sd": [0.2128, 0.2276]}}, {"w": 2400, "h": 1600, "labels": {"oled": [0.5005, 0.452], "btn": [0.5786, 0.5213], "led": [0.3527, 0.3194], "x8": [0.2724, 0.5258], "x5": [0.3694, 0.6214], "x1": [0.4644, 0.3394], "x2": [0.5808, 0.43], "x4": [0.7124, 0.5324], "x9": [0.4279, 0.679], "x11": [0.486, 0.7363], "x6": [0.5227, 0.7724], "x3": [0.5671, 0.8161], "esp": [0.6537, 0.5895], "sd": [0.3199, 0.3558]}}], EXT = 'webp';
 const LBL = {"oled": [0, 0, 0, "128 \u00d7 64-es kijelz\u0151"], "btn": [0, 0, 0, "FEL \u00b7 LE \u00b7 ENTER"], "led": [0, 0, 0, "6 \u00e1llapot-LED"], "x8": [0, 0, 0, "I1\u2013I9 bemenetek"], "x5": [0, 0, 0, "I10\u2013I13 \u00b7 COM"], "x1": [0, 0, 0, "1\u20133. rel\u00e9"], "x2": [0, 0, 0, "4\u20136. rel\u00e9"], "x4": [0, 0, 0, "PWM 1\u20139"], "x9": [0, 0, 0, "RS-485"], "x11": [0, 0, 0, "DS18B20"], "x6": [0, 0, 0, "CAN"], "x3": [0, 0, 0, "24 V DC"], "esp": [0, 0, 0, "Wi-Fi \u00b7 ESP32"], "sd": [0, 0, 0, "microSD-k\u00e1rtya"]};
-const N = STEPS.length, SRC = i => 'r/view' + i + '.' + EXT + '?v=1798125013';
+const N = STEPS.length, SRC = i => 'r/view' + i + '.' + EXT + '?v=1798238188';
 const mob = matchMedia('(max-width:900px)');
 const sticky = stage.parentNode, lay = document.createElement('div'); lay.className = 'lblay'; sticky.appendChild(lay);
 const shots = VIEWS.map((v, i) => {
@@ -1363,7 +1437,7 @@ lastW = innerWidth; loadDesk(); layout(); onScroll();
 </script>
 <script>document.querySelectorAll('.wtabs button').forEach(function(b){b.onclick=function(){var w=b.dataset.w;document.querySelectorAll('.wtabs button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('.wcard').forEach(function(c){c.classList.toggle('on',c.dataset.w===w)})}})</script>
 <div id="zoom"><img alt=""></div>
-<script>(function(){var z=document.getElementById('zoom'),zi=z.firstChild;document.addEventListener('click',function(e){var im=e.target.closest('.otaw img, .ra-br img, .ra-pics img');if(!im)return;zi.src=im.src;zi.alt=im.alt;z.classList.add('on');});z.onclick=function(){z.classList.remove('on');};document.addEventListener('keydown',function(e){if(e.key==='Escape')z.classList.remove('on');});})();</script>
+<script>(function(){var z=document.getElementById('zoom'),zi=z.firstChild;document.addEventListener('click',function(e){var im=e.target.closest('.otaw img, .ra-br img, .ra-pics img, .mq-both img');if(!im)return;zi.src=im.src;zi.alt=im.alt;z.classList.add('on');});z.onclick=function(){z.classList.remove('on');};document.addEventListener('keydown',function(e){if(e.key==='Escape')z.classList.remove('on');});})();</script>
 <script>(function(){
   function open(w){ if(innerWidth>640) return; var o=document.createElement('div'); o.className='wzoom wpic'; o.style.cssText='';
     var s=w.querySelector('svg:not(.mob)')||w.querySelector('svg'); o.innerHTML='<button type="button" aria-label="Close">✕</button><div class="wz"><div>'+s.outerHTML+'</div></div>';
