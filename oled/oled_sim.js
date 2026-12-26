@@ -429,7 +429,8 @@ P.errLine = function (pos) {
 	})[pos];
 	if (!s) return null;
 	var mark = !s.active ? '-' : s.acked ? ' ' : '*';
-	return mark + s.text + (s.cnt > 1 ? ' x' + s.cnt : '');
+	var c = s.cnt > 1 ? ' x' + s.cnt : '';				// 15 characters fit after the mark: the text is cut, the count stays (dev133)
+	return mark + (c ? s.text.slice(0, 15 - c.length) : s.text) + c;
 };
 
 /* ----- clock (ESP time) ----- */
@@ -1130,7 +1131,7 @@ P.pgRestarts = function () {
 	this.row(0, 'Last', w.kind + (w.warm ? ' (warm)' : ''));
 	this.row(1, 'Task', w.task);
 	this.row(2, 'When', w.when || '--');
-	this.row(3, 'Since on', 'wdg ' + w.nwdg + ' crash ' + w.ncrash);
+	this.row(3, 'Count', 'wdg ' + w.nwdg + ' crash ' + w.ncrash);
 };
 P.codeLeft = function () { return Math.floor((this.st.codeExp - this.t) / 1000); };
 P.codeVisible = function () { return !this.ui.codeHidden && this.st.codeExp > this.t && this.codeLeft() >= 0; };
