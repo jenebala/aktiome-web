@@ -130,13 +130,13 @@ function demoData(over) {
 		unit: 0, unitAuto: false, id: '7E41A2', host: 'aktiome-7e41a2.local',
 		ssid: 'HomeNet', ip: '192.168.1.50', gw: '192.168.1.1', rssi: -58, apSsid: 'AktIOme-7E41A2', apIp: '192.168.4.1',
 		mqttServer: 'mqtt.aktiome.hu', mqttPort: 8883, mqttTls: true, mqttUser: '7e41a2', mqttTopic: '7e41a2',
-		stmFw: 'v2.0-dev121', espFw: 'v2.0.1', hw: '5.4', sn: '1F3A20C45B9E',
+		stmFw: 'v2.0-dev132', espFw: 'v2.0.1', hw: '5.4', sn: '1F3A20C45B9E',
 		cfgName: 'Demo house', cfgCap: 'dev', cfgCapPct: 9,
 		sdTotal: 15155, sdFree: 15032,					// 14.8 GB FAT32 card
 		i2c: [2, 3, 2], cpuT: 385, vdd: 3290, fuseMv: 2, fuseBlownMv: 2350, tempMax: 75, vddMin: 310,
 		houses: ['home', 'away', 'night', 'holiday'], house: 0,
 		amb: [0, 100, 100],
-		units: false, peers: [{ u: 1, fw: '2.0-d121' }, { u: 2, fw: '2.0-d121' }], canKbps: 500,
+		units: false, peers: [{ u: 1, fw: '2.0-d132' }, { u: 2, fw: '2.0-d132' }], canKbps: 500,
 		wdg: null,										// { kind, task, when, nwdg, ncrash } -> Restarts page
 		uptime0: 0,
 		devices: [
@@ -374,7 +374,7 @@ P.causes = function () {
 	var st = this.st, d = this.d;
 	this.errCause('SD', 'SD card missing', !st.sdMounted);
 	this.errCause('CONFIG', 'Config: ' + st.cfgSrc, st.cfgSrc !== 'SD');
-	this.errCause('ESP', 'ESP not responding', st.espDead);
+	this.errCause('ESP', 'LINK no reply', st.espDead);
 	var self = this;
 	d.sensors.forEach(function (s, i) { self.errCause('TEMP' + i, 'Temp ' + s.name, s.state === 'err'); });
 	this.errCause('EXTIO_LOST0', 'EXTIO E0 lost', !this.io[1].chipOk);
@@ -517,7 +517,7 @@ P.bootService = function () {
 		if (this.t - b.tFrame < 50) return;
 		b.tFrame = this.t;
 		if (b.frame >= 112) {
-			b.steps[4] = ['ESP link', this.st.espAlive ? 1 : 2, this.st.espAlive ? 'OK' : '--'];
+			b.steps[4] = ['LINK', this.st.espAlive ? 1 : 2, this.st.espAlive ? 'OK' : '--'];
 			b.phase = 1; b.listShown = 0; b.tFrame = this.t - 150;
 			return;
 		}
@@ -1110,8 +1110,8 @@ P.pgBuses = function () {
 P.uptime = function () { return Math.floor((this.t - this.bootT) / 1000) + this.uptime0; };
 P.pgSystem = function () {
 	var d = this.d, up = this.uptime();
-	this.row(0, 'STM FW', d.stmFw);
-	this.row(1, 'ESP FW', fit(d.espFw, 14));
+	this.row(0, 'CORE FW', d.stmFw);
+	this.row(1, 'LINK FW', fit(d.espFw, 14));
 	this.row(2, 'SN', d.sn);
 	this.row(3, 'HW ' + d.hw, (d.wdg ? 'watchdog' : this.resetCause) + (this.warm || d.wdg ? ' warm' : ''));
 	this.row(4, 'Uptime', pad2(Math.floor(up / 3600)) + ':' + pad2(Math.floor(up / 60) % 60) + ':' + pad2(up % 60));
@@ -1171,13 +1171,13 @@ P.pgWifi = function () {
 		return;
 	}
 	if (this.ui.wifiReq) {
-		this.text(2, 24, 'ESP restarting...', 1);
+		this.text(2, 24, 'LINK restarting...', 1);
 		this.text(2, 34, 'setup portal opens', 1);
 		this.text(2, 55, 'hold enter: back', 1);
 		return;
 	}
 	this.text(2, 15, 'Open WiFi setup?', 1);
-	this.text(2, 25, 'ESP restarts, then', 1);
+	this.text(2, 25, 'LINK restarts, then', 1);
 	this.text(2, 34, 'opens its own WiFi', 1);
 	this.text(2, 46, 'enter: open', 1);
 	this.text(2, 55, 'hold enter: back', 1);
