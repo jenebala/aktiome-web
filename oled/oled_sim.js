@@ -75,17 +75,30 @@ var STEP_MS = 10;											// button poll period
 
 var CONTENT_R = 117, HEADER_W = 119, NAV_X = 123;
 function ROW_Y(r) { return 13 + r * 9; }
-var DEV_PER_PAGE = 5, TEMP_PER_PAGE = 5, METER_PER_PAGE = 5, UNITS_PER_PAGE = 4;
+var UNITS_PER_PAGE = 4;
 var OLED_REDRAW_MS = 300, SAVER_FRAME_MS = 500, SAVER_MOVE_MS = 8000, SAVER_CLOCK_W = 56, SAVER_CLOCK_H = 26;
+var SUN_RX = 50, SUN_RY = 38, SUN_W = 115, SUN_H = 56;			// saver: the path of the sun (dev142)
 var RESTART_DELAY_MS = 300, FACTORY_HOLD_MS = 5000, FACTORY_RESET_MS = 1500;
 
-var P_HOME = 0, P_IO = 1, P_RIO = 2, P_DEV = 3, P_TEMP = 4, P_METER = 5, P_BMS = 6, P_NET = 7, P_MQTT = 8,
-	P_STORAGE = 9, P_BUSES = 10, P_UNITS = 11, P_SYSTEM = 12, P_CHIP = 13, P_RESTARTS = 14, P_ERRORS = 15;
+/* P_NET .. P_RESTARTS = pages of the Status group, same order as the menu items M_NET .. (ui_oled.c, dev141) */
+var P_HOME = 0, P_IO = 1, P_ERRORS = 2, P_NET = 3, P_MQTT = 4, P_STORAGE = 5, P_BUSES = 6, P_UNITS = 7, P_SYSTEM = 8,
+	P_CHIP = 9, P_RESTARTS = 10, P_RIO = 11;
 
-var MENU = ['Devices', 'Sensors', 'Sensor scan', 'Meters', 'Batteries', 'ExtiO DIP', 'Ambient LED', 'Unit ID',
-	'House mode', 'Factory reset', 'WiFi setup', 'Restart'];
-var M_DEV = 0, M_SENS = 1, M_SCAN = 2, M_MTR = 3, M_BMS = 4, M_DIP = 5, M_AMB = 6, M_UNIT = 7, M_HOUSE = 8,
-	M_FAC = 9, M_WIFI = 10, M_RESTART = 11, MENU_ROWS = 5;
+var MENU = ['Devices', 'Sensors', 'Sensor scan', 'Meters', 'Batteries', 'ExtiO DIP', 'Ambient LED', 'Unit ID', 'House mode',
+	'Network', 'MQTT', 'Storage', 'Buses', 'Units', 'System', 'Chip', 'Restarts', 'Factory reset', 'WiFi setup', 'Restart'];
+var M_DEV = 0, M_SENS = 1, M_SCAN = 2, M_MTR = 3, M_BMS = 4, M_DIP = 5, M_AMB = 6, M_UNIT = 7, M_HOUSE = 8, M_NET = 9,
+	M_UNITS = 13, M_CHIP = 15, M_RESTARTS = 16, M_FAC = 17, M_WIFI = 18, M_RESTART = 19, MENU_ROWS = 5;
+var GRPS = [['House', [M_HOUSE, M_AMB]], ['Devices', [M_DEV, M_SENS, M_MTR, M_BMS]],
+	['Status', [9, 10, 11, 12, M_UNITS, 14, M_CHIP, M_RESTARTS]], ['Setup', [M_SCAN, M_DIP, M_UNIT, M_WIFI, M_FAC, M_RESTART]]];
+
+/* 11 x 11 icons, one number per row, bit0 = left */
+var IC_GRP = [
+	[0x020, 0x050, 0x088, 0x104, 0x202, 0x505, 0x174, 0x154, 0x154, 0x1FC, 0x000],
+	[0x0F8, 0x104, 0x104, 0x104, 0x104, 0x088, 0x050, 0x070, 0x000, 0x070, 0x000],
+	[0x000, 0x600, 0x600, 0x6C0, 0x6C0, 0x6D8, 0x6D8, 0x6DB, 0x6DB, 0x6DB, 0x000],
+	[0x020, 0x174, 0x0F8, 0x18C, 0x306, 0x707, 0x306, 0x18C, 0x0F8, 0x174, 0x020]];
+var SIN_Q = [0, 13, 25, 38, 50, 62, 74, 86, 98, 109, 121, 132, 142, 152, 162, 172, 181, 190, 198, 206, 213, 220, 226, 231, 237, 241,
+	245, 248, 251, 253, 255, 256, 256];
 
 var PRESETS = [['Default', 0, 100, 100], ['White', 255, 255, 255], ['Warm', 255, 160, 60], ['Red', 255, 0, 0],
 	['Orange', 255, 90, 0], ['Yellow', 255, 200, 0], ['Green', 0, 255, 0], ['Cyan', 0, 255, 255], ['Blue', 0, 0, 255],
@@ -130,13 +143,13 @@ function demoData(over) {
 		unit: 0, unitAuto: false, id: '7E41A2', host: 'aktiome-7e41a2.local',
 		ssid: 'HomeNet', ip: '192.168.1.50', gw: '192.168.1.1', rssi: -58, apSsid: 'AktIOme-7E41A2', apIp: '192.168.4.1',
 		mqttServer: 'mqtt.aktiome.hu', mqttPort: 8883, mqttTls: true, mqttUser: '7e41a2', mqttTopic: '7e41a2',
-		stmFw: 'v2.0-dev132', espFw: 'v2.0.1', hw: '5.4', sn: '1F3A20C45B9E',
+		stmFw: 'v2.0-dev143', espFw: 'v2.0.1', hw: '5.4', sn: '1F3A20C45B9E',
 		cfgName: 'Demo house', cfgCap: 'dev', cfgCapPct: 9,
 		sdTotal: 15155, sdFree: 15032,					// 14.8 GB FAT32 card
 		i2c: [2, 3, 2], cpuT: 385, vdd: 3290, fuseMv: 2, fuseBlownMv: 2350, tempMax: 75, vddMin: 310,
 		houses: ['home', 'away', 'night', 'holiday'], house: 0,
 		amb: [0, 100, 100],
-		units: false, peers: [{ u: 1, fw: '2.0-d132' }, { u: 2, fw: '2.0-d132' }], canKbps: 500,
+		units: false, peers: [{ u: 1, fw: '2.0-d143' }, { u: 2, fw: '2.0-d143' }], canKbps: 500,
 		wdg: null,										// { kind, task, when, nwdg, ncrash } -> Restarts page
 		uptime0: 0,
 		devices: [
@@ -224,12 +237,12 @@ P.startMcu = function (boot) {
 	this.uptime0 = this.d.uptime0 || 0;
 	this.errs = [];								// the active table is rebuilt from the live causes
 	this.ui = {
-		cur: 0, pages: [], dirty: 1, scr: 0, lastInput: this.t, menuOn: 0, menuSel: 0, soon: -1, det: -1, detSub: 0,
-		sdet: -1, sdetSub: 0, mdet: -1, mdetSub: 0, bdet: -1, bdetSub: 0, devStart: 0, sensStart: 0, mtrStart: 0, bmsStart: 0,
+		cur: 0, view: -1, pages: [], count: 0, dirty: 1, scr: 0, lastInput: this.t, menuOn: 0, menuIn: 0, menuGrp: 0, menuSel: 0, soon: -1, lst: -1, lstSel: [0, 0, 0, 0, 0], det: -1, detSub: 0,
+		sdet: -1, sdetSub: 0, mdet: -1, mdetSub: 0, bdet: -1, bdetSub: 0,
 		ambRow: 0, ambEdit: -1, dipId: 0, restartAt: 0, scanAsked: 0, scanSeen: 0, uidSel: 0, uidConfirm: 0, uidCheck: 0,
 		uidCount: 0, uidMsg: null, hmSel: 0, hmMsg: null, facHoldAt: 0, facMsg: null, facDraw: 0, wifiReq: 0,
 		codeSeen: this.st.codeSerial, codeHidden: 0, identSeen: this.st.identSerial, identPrev: 0,
-		tRedraw: 0, tMove: 0, clockX: 36, clockY: 19, lastErr: this.errSerial, rnd: 0x1234567, displayOn: 1
+		tRedraw: 0, tMove: 0, clockX: 36, clockY: 19, sunX: 6, sunY: 4, sunDx: 1, sunDy: 1, lastErr: this.errSerial, rnd: 0x1234567, displayOn: 1
 	};
 	this.st.factoryActive = false;
 	this.st.scanning = 0;
@@ -508,7 +521,7 @@ P.bootRnd = function () { this.boot.rnd = (Math.imul(this.boot.rnd, 1664525) + 1
 P.bootFinish = function () {
 	this.boot = null;
 	var u = this.ui;
-	u.cur = 0; u.dirty = 1; u.scr = 0; u.lastInput = this.t;
+	u.cur = 0; u.view = -1; u.dirty = 1; u.scr = 0; u.lastInput = this.t;
 	this.buildPages();
 };
 P.bootService = function () {
@@ -633,22 +646,28 @@ P.drawList = function (shown) {
 
 /* ---------------------------------------------------------- pages (ui_oled.c) --- */
 
+P.pageFind = function (p, from, to) {
+	var l = this.ui.pages;
+	if (p) for (var i = from; i < to; i++) if (l[i].type === p.type && l[i].arg === p.arg) return i;
+	return from;
+};
+/* the round: Home, IO pages, Errors; after them the pages of the Status group */
 P.buildPages = function () {
-	var u = this.ui, d = this.d, p = [], i;
+	var u = this.ui, d = this.d, p = [], i, pc = u.pages[u.cur], pv = u.pages[u.count + Math.max(0, u.view)];
 	p.push({ type: P_HOME, arg: 0 });
 	for (i = 0; i < this.io.length; i++) if (this.io[i].present) p.push({ type: P_IO, arg: i });
-	if (d.units) d.peers.forEach(function (x) { p.push({ type: P_RIO, arg: x.u << 3 }); });
-	for (i = 0; i < d.devices.length; i += DEV_PER_PAGE) p.push({ type: P_DEV, arg: i / DEV_PER_PAGE });
-	for (i = 0; i < this.tempCount(); i += TEMP_PER_PAGE) p.push({ type: P_TEMP, arg: i / TEMP_PER_PAGE });
-	for (i = 0; i < d.meters.length; i += METER_PER_PAGE) p.push({ type: P_METER, arg: i / METER_PER_PAGE });
-	for (i = 0; i < d.bms.length; i++) p.push({ type: P_BMS, arg: i });
+	p.push({ type: P_ERRORS, arg: 0 });
+	var count = p.length;
 	p.push({ type: P_NET, arg: 0 }, { type: P_MQTT, arg: 0 }, { type: P_STORAGE, arg: 0 }, { type: P_BUSES, arg: 0 });
-	if (d.units) for (var pg = 0, cnt = this.unitsShown().length; pg === 0 || pg * UNITS_PER_PAGE < cnt; pg++) p.push({ type: P_UNITS, arg: pg });
+	if (d.units) {
+		for (var pg = 0, cnt = this.unitsShown().length; pg === 0 || pg * UNITS_PER_PAGE < cnt; pg++) p.push({ type: P_UNITS, arg: pg });
+		d.peers.forEach(function (x) { p.push({ type: P_RIO, arg: x.u << 3 }); });
+	}
 	p.push({ type: P_SYSTEM, arg: 0 }, { type: P_CHIP, arg: 0 });
 	if (d.wdg) p.push({ type: P_RESTARTS, arg: 0 });
-	p.push({ type: P_ERRORS, arg: 0 });
-	u.pages = p;
-	if (u.cur >= p.length) u.cur = 0;
+	u.pages = p; u.count = count;
+	u.cur = this.pageFind(pc, 0, count);
+	if (u.view >= 0) u.view = this.pageFind(pv, count, p.length) - count;
 };
 P.unitsShown = function () {
 	var l = [this.d.unit];
@@ -697,30 +716,35 @@ P.seg72 = function (x, y, w, h, t, step, v) {
 	this.seg7(x + step, y, w, h, t, v <= 99 ? v % 10 : 0xFF);
 };
 
+P.icon = function (x, y, b, m) { for (var j = 0; j < 11; j++) for (var i = 0; i < 11; i++) if ((b[j] >> i) & 1) this.ps(x + i, y + j, m); };
+P.modeLabel = function () { var h = this.d.houses[this.d.house].substr(0, 7); return h.charAt(0).toUpperCase() + h.substr(1); };
+P.chipLabel = function () { var a = Math.abs(this.d.cpuT); return Math.floor(a / 10) + '.' + (a % 10) + 'C' + (this.d.cpuT > this.d.tempMax * 10 ? '!' : ''); };
+P.netLabel = function () {
+	if (!this.netFresh()) return NA;
+	return this.st.espMode === 'sta' ? this.d.rssi + 'dBm' : this.st.espMode === 'ap' ? 'setup' : 'down';
+};
+P.errLabel = function () {
+	var eu = this.errUnacked(), ec = this.errCount();
+	return eu ? eu + ' error' + (eu > 1 ? 's' : '') : ec ? ec + ' active' : 'All OK';
+};
+/* home page (dev143): large clock, date, IP address + Wi-Fi, processor temperature + errors */
 P.pgHome = function () {
-	var inOn = 0, inAll = 0, relOn = 0, relAll = 0, i, b, self = this;
-	this.io.forEach(function (io, bi) {
-		if (!io.present) return;
-		if (!self.inLost(bi)) for (i = 0; i < io.nIn; i++) if ((io.inp >> i) & 1) inOn++;
-		for (i = 0; i < io.nRel; i++) if ((io.rel >> i) & 1) relOn++;
-		inAll += io.nIn; relAll += io.nRel;
-	});
-	var tm = this.timeNow(), ok = tm.ok;
-	this.seg72(2, 14, 11, 19, 2, 13, ok ? tm.h : 0xFF);
-	if (!ok || !(tm.s & 1)) { this.box(28, 19, 2, 2); this.box(28, 26, 2, 2); }
-	this.seg72(33, 14, 11, 19, 2, 13, ok ? tm.m : 0xFF);
-	this.seg72(60, 21, 7, 12, 2, 9, ok ? tm.s : 0xFF);
-	this.font = 0;
-	if (ok && tm.wday >= 1 && tm.wday <= 7) this.text(84, 14, WD[tm.wday - 1], 1);
-	if (ok) this.text(84, 25, pad2(tm.mo) + '-' + pad2(tm.dd), 1);
-	var eu = this.errUnacked(), ec = this.errCount(), v;
-	this.text(2, 37, 'Inputs on', 1); this.textR(CONTENT_R + 1, 37, inOn + '/' + inAll);
-	this.text(2, 46, 'Relays on', 1); this.textR(CONTENT_R + 1, 46, relOn + '/' + relAll);
-	if (eu) v = eu + ' error' + (eu > 1 ? 's' : '');
-	else if (ec) v = ec + ' active';
-	else v = 'OK';
-	this.text(2, 55, 'Status', 1); this.textR(CONTENT_R + 1, 55, v);
-	b = 0;
+	var tm = this.timeNow(), st = this.st, d = this.d, a, v;
+	this.seg72(16, 12, 15, 21, 3, 18, tm.ok ? tm.h : 0xFF);
+	this.box(52, 18, 3, 3);
+	this.box(52, 25, 3, 3);
+	this.seg72(58, 12, 15, 21, 3, 18, tm.ok ? tm.m : 0xFF);
+	a = tm.ok ? (tm.wday >= 1 && tm.wday <= 7 ? WD[tm.wday - 1] : '') + ' ' + pad2(tm.mo) + '-' + pad2(tm.dd) : 'no time yet';
+	this.text(Math.floor((HEADER_W - this.strW(a)) / 2), 35, a, 1);
+	this.box(0, 44, CONTENT_R + 1, 1);
+	v = this.netLabel();
+	a = !this.netFresh() ? 'no IP' : st.espMode === 'sta' ? d.ip : st.espMode === 'ap' ? d.apIp : 'no IP';
+	if (a.length + v.length > 19) { if (v.indexOf('dBm') >= 0) v = v.replace('dBm', ''); else a = '-'; }
+	this.text(2, 47, a, 1);
+	this.textR(CONTENT_R + 1, 47, v);
+	a = 'CPU ' + this.chipLabel(); v = this.errLabel();
+	this.text(2, 56, a.length + v.length > 18 ? a.substr(4) : a, 1);
+	this.textR(CONTENT_R + 1, 56, v);
 };
 P.pgIo = function (b) {
 	var io = this.io[b], lost = this.inLost(b), i, x;
@@ -772,29 +796,28 @@ P.devState = function (i) {
 	if (x.timerEnd) { left = Math.max(0, Math.floor((x.timerEnd - this.t) / 1000) + 1); return on + ' ' + Math.floor(left / 60) + ':' + pad2(left % 60); }
 	return on;
 };
-P.pgDev = function (chunk) {
-	var first = chunk * DEV_PER_PAGE, dv = this.d.devices;
-	for (var r = 0; r < DEV_PER_PAGE && first + r < dv.length; r++) {
-		var st = this.devState(first + r), nmax = Math.min(11, 18 - st.length);
-		this.row(r, dv[first + r].name.substr(0, nmax), st);
-	}
+/* ---- lists (Menu -> Devices / Sensors / Meters / Batteries): name + live value, ENTER = details ---- */
+P.listCount = function (id) { var d = this.d; return (id === M_DEV ? d.devices : id === M_SENS ? d.sensors : id === M_MTR ? d.meters : d.bms).length; };
+P.listItem = function (id, i) {
+	var d = this.d, x, n, v;
+	if (id === M_DEV) { n = d.devices[i].name; v = this.devState(i); }
+	else if (id === M_SENS) { x = d.sensors[i]; n = x.name.substr(0, 12); v = this.tempVal(x) + (x.state === 'ok' ? ' C' : ''); }
+	else if (id === M_MTR) { x = d.meters[i]; n = x.name; var m = x.vals[x.main]; v = this.mval(m) + (m[1] ? ' ' + m[1] : ''); }
+	else { x = d.bms[i]; n = x.name; v = fixed(x.soc, 0) + '% ' + fixed(x.v, 1) + 'V'; }
+	return [n.substr(0, Math.min(15, Math.max(0, 18 - v.length))), v];
+};
+P.listRow = function (r, sel, name, v) {
+	var y = ROW_Y(r), w = this.strW(v);
+	if (sel) this.rectFill(0, y - 1, CONTENT_R + 1, y + 7, 1);
+	this.text(3, y, name, sel ? 0 : 1);
+	this.text(w < CONTENT_R ? CONTENT_R - w : 0, y, v, sel ? 0 : 1);
+};
+P.pgList = function () {
+	var u = this.ui, n = this.listCount(u.lst), pos = u.lstSel[u.lst], first = pos >= MENU_ROWS ? pos - MENU_ROWS + 1 : 0;
+	for (var i = first; i < n && i < first + MENU_ROWS; i++) { var it = this.listItem(u.lst, i); this.listRow(i - first, i === pos, it[0], it[1]); }
 };
 P.tempVal = function (s) { return s.state === 'err' ? 'n/a' : centi(s.v); };
-P.pgTemp = function (chunk) {
-	var first = chunk * TEMP_PER_PAGE, ss = this.d.sensors;
-	for (var r = 0; r < TEMP_PER_PAGE && first + r < ss.length; r++) {
-		var s = ss[first + r], name = s.name.substr(0, 12), v = this.tempVal(s);
-		this.row(r, name, s.state === 'ok' ? v + ' C' : v);
-	}
-};
 P.mval = function (v) { return fixed(v[3], v[2]); };
-P.pgMeter = function (chunk) {
-	var first = chunk * METER_PER_PAGE, ms = this.d.meters;
-	for (var r = 0; r < METER_PER_PAGE && first + r < ms.length; r++) {
-		var m = ms[first + r], v = m.vals[m.main];
-		this.row(r, m.name.substr(0, 11), v[1] ? this.mval(v) + ' ' + v[1] : this.mval(v));
-	}
-};
 P.pgBms = function (i) {
 	var b = this.d.bms[i];
 	this.row(0, 'SOC', fixed(b.soc, 0) + ' %  ' + fixed(b.v, 1) + ' V');
@@ -892,7 +915,8 @@ P.pgMdetail = function () {
 };
 P.pgBdetail = function () {
 	var u = this.ui, b = this.d.bms[u.bdet];
-	if (u.bdetSub === 0) {
+	if (u.bdetSub === 0) this.pgBms(u.bdet);
+	else if (u.bdetSub === 1) {
 		this.row(0, 'Address', (b.src === 'RS485' ? 'RS485 ' : 'CAN ') + b.addr);
 		this.row(1, 'Status', 'ok ' + (this.frozen ? 1 : Math.floor((this.t % 2000) / 1000)) + 's');
 		this.row(2, 'Frames', String(b.frames));
@@ -907,27 +931,43 @@ P.pgBdetail = function () {
 		this.row(4, 'Alarm', fit(b.alarm, 13));
 	}
 	this.text(2, 57, 'enter: more', 1);
-	this.textR(CONTENT_R + 1, 57, (u.bdetSub + 1) + '/2');
+	this.textR(CONTENT_R + 1, 57, (u.bdetSub + 1) + '/3');
 };
 
 P.presetFind = function (c) {
 	for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i][1] === c[0] && PRESETS[i][2] === c[1] && PRESETS[i][3] === c[2]) return i;
 	return -1;
 };
+P.grpList = function (g) {
+	var d = this.d;
+	return GRPS[g][1].filter(function (i) { return !(i === M_UNITS && !d.units) && !(i === M_RESTARTS && !d.wdg); });
+};
+P.menuPos = function (it) { return Math.max(0, it.indexOf(this.ui.menuSel)); };
+P.pgGroups = function () {
+	for (var g = 0; g < GRPS.length; g++) {
+		var y = 11 + g * 13, sel = g === this.ui.menuGrp, m = sel ? 0 : 1;
+		var v = g === 0 ? this.modeLabel() : g === 1 ? String(this.d.devices.length) : g === 2 ? this.errLabel() : '~';
+		if (sel) this.rectFill(0, y, CONTENT_R + 1, y + 12, 1);
+		this.icon(3, y + 1, IC_GRP[g], m);
+		this.text(19, y + 3, GRPS[g][0], m);
+		this.text(CONTENT_R - this.strW(v), y + 3, v, m);
+	}
+};
 P.pgMenu = function () {
-	var u = this.ui, d = this.d, first = u.menuSel >= MENU_ROWS ? u.menuSel - MENU_ROWS + 1 : 0;
-	for (var i = first; i < MENU.length && i < first + MENU_ROWS; i++) {
-		var y = ROW_Y(i - first), sel = i === u.menuSel, v = '';
-		if (i === M_DEV) v = String(d.devices.length);
-		else if (i === M_SENS) v = String(this.tempCount());
-		else if (i === M_MTR) v = String(d.meters.length);
-		else if (i === M_BMS) v = String(d.bms.length);
+	var u = this.ui, d = this.d, it = this.grpList(u.menuGrp), pos = this.menuPos(it), first = pos >= MENU_ROWS ? pos - MENU_ROWS + 1 : 0;
+	for (var k = first; k < it.length && k < first + MENU_ROWS; k++) {
+		var i = it[k], v = '';
+		if (i <= M_BMS && i !== M_SCAN) v = String(this.listCount(i));
 		else if (i === M_AMB) { var p = this.presetFind(d.amb); v = p >= 0 ? PRESETS[p][0] : 'custom'; }
 		else if (i === M_UNIT) v = d.unit + (d.unitAuto ? ' auto' : '');
-		else if (i === M_HOUSE) v = d.houses[d.house].substr(0, 7);
-		if (sel) this.rectFill(0, y - 1, CONTENT_R + 1, y + 7, 1);
-		this.text(3, y, MENU[i], sel ? 0 : 1);
-		this.text(CONTENT_R - this.strW(v), y, v, sel ? 0 : 1);
+		else if (i === M_HOUSE) v = this.modeLabel();
+		else if (i === M_NET) v = this.netLabel();
+		else if (i === M_NET + 1) v = !this.netFresh() ? NA : this.mqttOk() ? 'ok' : 'down';
+		else if (i === M_NET + 2) v = this.st.sdMounted ? 'SD ok' : 'no SD';
+		else if (i === M_UNITS) v = String(d.peers.length);
+		else if (i === M_CHIP) v = this.chipLabel();
+		else if (i === M_RESTARTS) v = String(d.wdg.nwdg + d.wdg.ncrash);
+		this.listRow(k - first, k === pos, MENU[i], v);
 	}
 };
 P.pgDip = function () {
@@ -959,9 +999,10 @@ P.pgScan = function () {
 	if (u.scanAsked) {
 		var ss = this.d.sensors, found = 0, cf = 0;
 		ss.forEach(function (s) { if (s.state === 'ok') { found++; cf++; } });
-		this.row(0, 'Found', String(found));
+		this.row(0, 'Found', String(found + (this.d.newSensors || 0)));
 		this.row(1, 'Configured', cf + '/' + ss.length);
-		this.row(2, 'New', '0');
+		this.row(2, 'New', String(this.d.newSensors || 0));
+		if (this.d.newSensors) this.text(2, 40, 'new: see Sensors', 1);
 		this.text(2, 49, 'enter: scan again', 1);
 		this.text(2, 57, 'hold enter: back', 1);
 		return;
@@ -1201,20 +1242,12 @@ P.pgErrors = function () {
 };
 
 P.pageTitle = function (p) {
-	var d = this.d, total;
+	var total;
 	switch (p.type) {
-		case P_HOME:
-			var st = this.tokens(), room = HEADER_W - 6 - (st ? this.strW(st) : 0), b = 'Unit ' + d.unit + ' - ' + d.id;
-			if (this.strW(b) > room) b = 'Unit ' + d.unit + ' ' + d.id;
-			if (this.strW(b) > room) b = 'Unit ' + d.unit;
-			return b;
+		case P_HOME: return 'Unit ' + this.d.unit;
 		case P_IO: return 'IO ' + (p.arg === 0 ? 'main' : this.io[p.arg].name);
 		case P_RIO: return 'U' + (p.arg >> 3) + ' IO main';
-		case P_UNITS: return 'Units';
-		case P_DEV: total = Math.ceil(d.devices.length / DEV_PER_PAGE); return 'Devices ' + (p.arg + 1) + '/' + total;
-		case P_TEMP: total = Math.ceil(this.tempCount() / TEMP_PER_PAGE); return total > 1 ? 'Temps ' + (p.arg + 1) + '/' + total : 'Temps';
-		case P_METER: total = Math.ceil(d.meters.length / METER_PER_PAGE); return total > 1 ? 'Meters ' + (p.arg + 1) + '/' + total : 'Meters';
-		case P_BMS: return 'Bat ' + d.bms[p.arg].name;
+		case P_UNITS: total = Math.ceil(this.unitsShown().length / UNITS_PER_PAGE); return total > 1 ? 'Units ' + (p.arg + 1) + '/' + total : 'Units';
 		case P_NET: return 'Network';
 		case P_MQTT: return 'MQTT';
 		case P_STORAGE: return 'Storage';
@@ -1232,7 +1265,7 @@ P.detTitle = function (title) {		// "3/12 name", shortened so the status tokens 
 };
 
 P.drawPage = function () {
-	var u = this.ui, d = this.d, p = u.pages[u.cur], il;
+	var u = this.ui, d = this.d, p = u.pages[u.view >= 0 ? u.count + u.view : u.cur], il, it;
 	this.clear(); this.ver++;
 	this.font = 0;
 	if (this.codeVisible()) { this.header('Web sign-in'); this.pgCode(); return; }
@@ -1244,7 +1277,7 @@ P.drawPage = function () {
 	if (u.soon === M_DIP) { this.header('ExtiO ' + u.dipId + ' DIP'); this.nav(u.dipId, 4); this.pgDip(); return; }
 	if (u.soon >= 0) {
 		this.header(u.soon === M_AMB ? 'Ambient' : MENU[u.soon]);
-		this.nav(u.soon, MENU.length);
+		it = this.grpList(u.menuGrp); this.nav(this.menuPos(it), it.length);
 		if (u.soon === M_RESTART) this.pgRestart();
 		else if (u.soon === M_AMB) this.pgAmbient();
 		else if (u.soon === M_UNIT) this.pgUnitid();
@@ -1255,18 +1288,19 @@ P.drawPage = function () {
 		else this.pgSoon();
 		return;
 	}
-	if (u.menuOn) { this.header('Menu'); this.nav(u.menuSel, MENU.length); this.pgMenu(); return; }
+	if (u.lst >= 0) { this.header(MENU[u.lst]); this.nav(u.lstSel[u.lst], this.listCount(u.lst)); this.pgList(); return; }
+	if (u.menuOn && u.view < 0) {
+		if (u.menuIn) { it = this.grpList(u.menuGrp); this.header(GRPS[u.menuGrp][0]); this.nav(this.menuPos(it), it.length); this.pgMenu(); }
+		else { this.header('Menu'); this.nav(u.menuGrp, GRPS.length); this.pgGroups(); }
+		return;
+	}
 	this.header(this.pageTitle(p));
-	this.nav(u.cur, u.pages.length);
+	if (u.view >= 0) this.nav(u.view, u.pages.length - u.count); else this.nav(u.cur, u.count);
 	switch (p.type) {
 		case P_HOME: this.pgHome(); break;
 		case P_IO: this.pgIo(p.arg); break;
 		case P_RIO: this.pgRio(p.arg); break;
 		case P_UNITS: this.pgUnits(p.arg); break;
-		case P_DEV: this.pgDev(p.arg); break;
-		case P_TEMP: this.pgTemp(p.arg); break;
-		case P_METER: this.pgMeter(p.arg); break;
-		case P_BMS: this.pgBms(p.arg); break;
 		case P_NET: this.pgNet(); break;
 		case P_MQTT: this.pgMqtt(); break;
 		case P_STORAGE: this.pgStorage(); break;
@@ -1280,22 +1314,62 @@ P.drawPage = function () {
 
 /* ----- screen saver ----- */
 P.rand16 = function () { var u = this.ui; u.rnd = (Math.imul(u.rnd, 1103515245) + 12345) >>> 0; return (u.rnd >>> 16) & 0xFFFF; };
+/* sunrise / sunset of the demo house (about 47.5 N, minutes from midnight, summer time from the browser clock) */
+P.sunDay = function (tm) {
+	var n = Math.floor(275 * tm.mo / 9) - (tm.mo > 2 ? 2 : 0) + tm.dd - 30, r = Math.PI / 180, b = 2 * Math.PI * (n - 81) / 364;
+	var dec = 23.45 * Math.sin(b) * r, lat = 47.5 * r, eot = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+	var half = Math.acos((Math.sin(-0.833 * r) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec))) / r * 4;
+	var y = new Date().getFullYear(), o = function (m) { return new Date(y, m, 15).getTimezoneOffset(); };
+	var dst = Math.max(o(0), o(6)) - new Date(y, tm.mo - 1, tm.dd, 12).getTimezoneOffset(), noon = 704 - eot + dst;
+	return { rise: Math.round(noon - half), set: Math.round(noon + half) };
+};
+P.saverSun = function (tm, day, date) {
+	function dx(i) { return i <= 32 ? -Math.floor((SUN_RX * SIN_Q[32 - i] + 128) / 256) : Math.floor((SUN_RX * SIN_Q[i - 32] + 128) / 256); }
+	function dy(i) { return Math.floor((SUN_RY * SIN_Q[i <= 32 ? i : 64 - i] + 128) / 256); }
+	function hm(v) { return pad2(Math.floor(v / 60)) + ':' + pad2(v % 60); }
+	var u = this.ui, now = tm.h * 60 + tm.m, len = day.set - day.rise, el = now - day.rise, night = now < day.rise || now >= day.set;
+	var cx = u.sunX + Math.floor(SUN_W / 2), hy = u.sunY + 45, i, j;
+	if (night) { len = 1440 - len; el = now - day.set; if (el < 0) el += 1440; }
+	for (i = 2; i <= 62; i += 2) this.box(cx + dx(i), hy - dy(i), 1, 1);
+	this.box(u.sunX, hy, SUN_W, 1);
+	var k = Math.floor(el * 64 / len), x = cx + dx(k), y = hy - dy(k);
+	for (j = -7; j <= 7; j++) for (i = -7; i <= 7; i++) {
+		var r2 = i * i + j * j, ai = Math.abs(i), aj = Math.abs(j), on;
+		if (night) on = r2 <= 27 && (i - 3) * (i - 3) + (j + 1) * (j + 1) > 20;
+		else on = r2 <= 17 || ((i === 0 || j === 0) && ai + aj >= 6) || (ai === aj && ai === 5);
+		if (y + j >= hy) continue;
+		if (on) this.ps(x + i, y + j, 1); else if (r2 <= 36) this.ps(x + i, y + j, 0);
+	}
+	var tx = cx - 23, ty = u.sunY + 19, a, b;
+	this.seg72(tx, ty, 9, 15, 2, 11, tm.h);
+	if (!(tm.s & 1)) { this.box(tx + 22, ty + 4, 2, 2); this.box(tx + 22, ty + 10, 2, 2); }
+	this.seg72(tx + 26, ty, 9, 15, 2, 11, tm.m);
+	this.font = 0;
+	this.text(cx - Math.floor((this.strW(date) - 1) / 2), u.sunY + 36, date, 1);
+	a = hm(night ? day.set : day.rise); b = hm(night ? day.rise : day.set);
+	this.text(u.sunX, u.sunY + 48, a, 1);
+	this.text(u.sunX + SUN_W - (this.strW(b) - 1), u.sunY + 48, b, 1);
+};
 P.drawSaver = function () {
 	var u = this.ui, tm = this.timeNow();
 	if (this.t - u.tMove >= SAVER_MOVE_MS) {
 		u.tMove = this.t;
-		if (!this.frozen) { u.clockX = this.rand16() % (W - SAVER_CLOCK_W + 1); u.clockY = this.rand16() % (H - SAVER_CLOCK_H + 1); }
+		if (!this.frozen) {
+			u.clockX = this.rand16() % (W - SAVER_CLOCK_W + 1); u.clockY = this.rand16() % (H - SAVER_CLOCK_H + 1);
+			if (u.sunX + u.sunDx < 0 || u.sunX + u.sunDx > W - SUN_W) u.sunDx = -u.sunDx;
+			if (u.sunY + u.sunDy < 0 || u.sunY + u.sunDy > H - SUN_H) u.sunDy = -u.sunDy;
+			u.sunX += u.sunDx; u.sunY += u.sunDy;
+		}
 	}
 	this.clear(); this.ver++;
-	var h = tm.ok ? tm.h : 0xFF, m = tm.ok ? tm.m : 0xFF, s = tm.ok ? tm.s : 0;
-	var x = u.clockX + (SAVER_CLOCK_W - 46) / 2;
-	this.seg72(x, u.clockY, 9, 15, 2, 11, h);
-	if (!(s & 1)) { this.box(x + 22, u.clockY + 4, 2, 2); this.box(x + 22, u.clockY + 10, 2, 2); }
-	this.seg72(x + 26, u.clockY, 9, 15, 2, 11, m);
-	this.font = 0;
-	if (!tm.ok) return;
-	var dstr = (tm.wday >= 1 && tm.wday <= 7 ? WD[tm.wday - 1] : '') + ' ' + pad2(tm.mo) + '-' + pad2(tm.dd), w = this.strW(dstr);
-	this.text(u.clockX + (w < SAVER_CLOCK_W ? Math.floor((SAVER_CLOCK_W - w) / 2) : 0), u.clockY + 19, dstr, 1);
+	if (tm.ok) {
+		this.saverSun(tm, this.sunDay(tm), (tm.wday >= 1 && tm.wday <= 7 ? WD[tm.wday - 1] : '') + ' ' + pad2(tm.mo) + '-' + pad2(tm.dd));
+		return;
+	}
+	var x = u.clockX + (SAVER_CLOCK_W - 46) / 2;			// no exact time: the small wandering clock
+	this.seg72(x, u.clockY, 9, 15, 2, 11, 0xFF);
+	this.box(x + 22, u.clockY + 4, 2, 2); this.box(x + 22, u.clockY + 10, 2, 2);
+	this.seg72(x + 26, u.clockY, 9, 15, 2, 11, 0xFF);
 };
 P.drawFwupd = function () {
 	var lines = ['Firmware update', 'via web', 'do not power off'], ys = [14, 30, 44];
@@ -1310,7 +1384,7 @@ P.wake = function () {
 };
 P.menuClose = function () {
 	var u = this.ui;
-	u.menuOn = 0; u.soon = -1; u.det = u.sdet = u.mdet = u.bdet = -1; u.ambEdit = -1; u.facHoldAt = 0;
+	u.menuOn = 0; u.soon = -1; u.view = -1; u.lst = -1; u.det = u.sdet = u.mdet = u.bdet = -1; u.ambEdit = -1; u.facHoldAt = 0;
 };
 
 /* ----- buttons -> UI (handle_buttons) ----- */
@@ -1415,8 +1489,8 @@ P.handleButtons = function () {
 			n = d.bms.length;
 			if (isUp) { u.bdet = u.bdet === 0 ? n - 1 : u.bdet - 1; u.bdetSub = 0; }
 			else if (isDown) { u.bdet = (u.bdet + 1) % n; u.bdetSub = 0; }
-			else if (eShort) u.bdetSub = (u.bdetSub + 1) % 2;
-			else if (eLong) u.bdet = -1;
+			else if (eShort) u.bdetSub = (u.bdetSub + 1) % 3;
+			else if (eLong) { u.lstSel[M_BMS] = u.bdet; u.bdet = -1; }
 			continue;
 		}
 		if (u.mdet >= 0) {
@@ -1424,7 +1498,7 @@ P.handleButtons = function () {
 			if (isUp) { u.mdet = u.mdet === 0 ? n - 1 : u.mdet - 1; u.mdetSub = 0; }
 			else if (isDown) { u.mdet = (u.mdet + 1) % n; u.mdetSub = 0; }
 			else if (eShort) u.mdetSub = (u.mdetSub + 1) % this.mdetSubCount(d.meters[u.mdet]);
-			else if (eLong) u.mdet = -1;
+			else if (eLong) { u.lstSel[M_MTR] = u.mdet; u.mdet = -1; }
 			continue;
 		}
 		if (u.sdet >= 0) {
@@ -1432,7 +1506,7 @@ P.handleButtons = function () {
 			if (isUp) { u.sdet = u.sdet === 0 ? n - 1 : u.sdet - 1; u.sdetSub = 0; }
 			else if (isDown) { u.sdet = (u.sdet + 1) % n; u.sdetSub = 0; }
 			else if (eShort) u.sdetSub = (u.sdetSub + 1) % 2;
-			else if (eLong) u.sdet = -1;
+			else if (eLong) { u.lstSel[M_SENS] = u.sdet; u.sdet = -1; }
 			continue;
 		}
 		if (u.det >= 0) {
@@ -1440,7 +1514,7 @@ P.handleButtons = function () {
 			if (isUp) { u.det = u.det === 0 ? n - 1 : u.det - 1; u.detSub = 0; }
 			else if (isDown) { u.det = (u.det + 1) % n; u.detSub = 0; }
 			else if (eShort) u.detSub = (u.detSub + 1) % this.detSubCount(d.devices[u.det]);
-			else if (eLong) u.det = -1;
+			else if (eLong) { u.lstSel[M_DEV] = u.det; u.det = -1; }
 			continue;
 		}
 		if (u.soon >= 0) {
@@ -1460,15 +1534,45 @@ P.handleButtons = function () {
 			else if (u.soon === M_DIP && isDown) u.dipId = (u.dipId + 1) % 4;
 			continue;
 		}
-		if (u.menuOn) {
-			if (isUp) u.menuSel = u.menuSel === 0 ? MENU.length - 1 : u.menuSel - 1;
-			else if (isDown) u.menuSel = (u.menuSel + 1) % MENU.length;
-			else if (eLong) u.menuOn = 0;
+		if (u.view >= 0) {								// a page of the Status group
+			n = u.pages.length - u.count;
+			if (isUp) u.view = u.view === 0 ? n - 1 : u.view - 1;
+			else if (isDown) u.view = (u.view + 1) % n;
+			else if (eLong) { var ty = u.pages[u.count + u.view].type; u.menuSel = M_NET + (ty === P_RIO ? P_UNITS : ty) - P_NET; u.view = -1; }
+			continue;
+		}
+		if (u.lst >= 0) {								// a list: devices / sensors / meters / batteries
+			n = this.listCount(u.lst);
+			var sl = u.lstSel[u.lst];
+			if (isUp) u.lstSel[u.lst] = sl === 0 ? n - 1 : sl - 1;
+			else if (isDown) u.lstSel[u.lst] = (sl + 1) % n;
+			else if (eLong) u.lst = -1;
 			else if (eShort) {
-				if (u.menuSel === M_DEV && d.devices.length) { u.det = u.devStart < d.devices.length ? u.devStart : 0; u.detSub = 0; }
-				else if (u.menuSel === M_SENS && this.tempCount()) { u.sdet = u.sensStart < this.tempCount() ? u.sensStart : 0; u.sdetSub = 0; }
-				else if (u.menuSel === M_MTR && d.meters.length) { u.mdet = u.mtrStart < d.meters.length ? u.mtrStart : 0; u.mdetSub = 0; }
-				else if (u.menuSel === M_BMS && d.bms.length) { u.bdet = u.bmsStart < d.bms.length ? u.bmsStart : 0; u.bdetSub = 0; }
+				if (u.lst === M_DEV) { u.det = sl; u.detSub = 0; }
+				else if (u.lst === M_SENS) { u.sdet = sl; u.sdetSub = 0; }
+				else if (u.lst === M_MTR) { u.mdet = sl; u.mdetSub = 0; }
+				else { u.bdet = sl; u.bdetSub = 0; }
+			}
+			continue;
+		}
+		var it, pos;
+		if (u.menuOn && !u.menuIn) {					// the four groups
+			if (isUp) u.menuGrp = u.menuGrp === 0 ? GRPS.length - 1 : u.menuGrp - 1;
+			else if (isDown) u.menuGrp = (u.menuGrp + 1) % GRPS.length;
+			else if (eLong) u.menuOn = 0;
+			else if (eShort) { it = this.grpList(u.menuGrp); u.menuSel = it[this.menuPos(it)]; u.menuIn = 1; }
+			continue;
+		}
+		if (u.menuOn) {									// the items of one group
+			it = this.grpList(u.menuGrp); n = it.length; pos = this.menuPos(it);
+			if (isUp) u.menuSel = it[pos === 0 ? n - 1 : pos - 1];
+			else if (isDown) u.menuSel = it[(pos + 1) % n];
+			else if (eLong) u.menuIn = 0;
+			else if (eShort) {
+				if (u.menuSel <= M_BMS && u.menuSel !== M_SCAN && this.listCount(u.menuSel)) u.lst = u.menuSel;
+				else if (u.menuSel >= M_NET && u.menuSel <= M_RESTARTS) {
+					for (var i = u.count; i < u.pages.length; i++) if (u.pages[i].type === P_NET + u.menuSel - M_NET) { u.view = i - u.count; break; }
+				}
 				else {
 					u.soon = u.menuSel; u.ambRow = 0; u.ambEdit = -1; u.wifiReq = 0; u.scanAsked = 0;
 					u.uidSel = d.unit; u.uidConfirm = 0; u.uidMsg = null; u.hmSel = d.house; u.hmMsg = null; u.facHoldAt = 0; u.facMsg = null;
@@ -1479,14 +1583,10 @@ P.handleButtons = function () {
 		var pt = u.pages[u.cur].type;
 		if (eShort) {
 			if (pt === P_ERRORS) continue;
-			u.menuOn = 1;
-			u.devStart = pt === P_DEV ? u.pages[u.cur].arg * DEV_PER_PAGE : 0; if (pt === P_DEV) u.menuSel = M_DEV;
-			u.sensStart = pt === P_TEMP ? u.pages[u.cur].arg * TEMP_PER_PAGE : 0; if (pt === P_TEMP) u.menuSel = M_SENS;
-			u.mtrStart = pt === P_METER ? u.pages[u.cur].arg * METER_PER_PAGE : 0; if (pt === P_METER) u.menuSel = M_MTR;
-			u.bmsStart = pt === P_BMS ? u.pages[u.cur].arg : 0; if (pt === P_BMS) u.menuSel = M_BMS;
+			u.menuOn = 1; u.menuIn = 0;
 		}
-		else if (isUp) u.cur = u.cur === 0 ? u.pages.length - 1 : u.cur - 1;
-		else if (isDown) u.cur = (u.cur + 1) % u.pages.length;
+		else if (isUp) u.cur = u.cur === 0 ? u.count - 1 : u.cur - 1;
+		else if (isDown) u.cur = (u.cur + 1) % u.count;
 		else if (eLong) { if (pt === P_ERRORS) this.errAckAll(); else u.cur = 0; }
 	}
 };
@@ -1604,18 +1704,25 @@ var STILL_DEFAULT_TIME = { ok: 1, h: 20, m: 7, s: 19, wday: 7, mo: 12, dd: 13 };
 
 function tap(s, id) { s.press(id); s.run(80); s.release(id); s.run(60); }
 function taps(s, id, n) { for (var i = 0; i < n; i++) tap(s, id); }
-function toPage(s, type) {
-	for (var k = 0; k < 60; k++) { if (s.ui.pages[s.ui.cur].type === type) { s.run(20); return; } tap(s, BTN_DOWN); }
+function menuItem(s, idx) {
+	for (var g = 0; g < GRPS.length; g++) if (GRPS[g][1].indexOf(idx) >= 0) break;
+	tap(s, BTN_ENTER); taps(s, BTN_DOWN, g); tap(s, BTN_ENTER);
+	taps(s, BTN_DOWN, s.grpList(g).indexOf(idx)); tap(s, BTN_ENTER);
 }
-function menuItem(s, idx) { tap(s, BTN_ENTER); taps(s, BTN_DOWN, idx); tap(s, BTN_ENTER); }
+function group(s, g) { tap(s, BTN_ENTER); taps(s, BTN_DOWN, g); tap(s, BTN_ENTER); }
+function toPage(s, type) {
+	if (type >= P_NET && type <= P_RESTARTS) { menuItem(s, M_NET + type - P_NET); s.run(20); return; }
+	for (var k = 0; k < 20; k++) { if (s.ui.pages[s.ui.cur].type === type) { s.run(20); return; } tap(s, BTN_DOWN); }
+}
 
 var STILL_DEFS = [
 	['home', function () {}],
 	['io', function (s) { toPage(s, P_IO); }],
-	['devices', function (s) { toPage(s, P_DEV); }],
-	['temps', function (s) { toPage(s, P_TEMP); }],
-	['meters', function (s) { toPage(s, P_METER); }],
-	['bat', function (s) { toPage(s, P_BMS); }],
+	['devices', function (s) { menuItem(s, M_DEV); }],
+	['sensors', function (s) { menuItem(s, M_SENS); }],
+	['meters', function (s) { menuItem(s, M_MTR); }],
+	['batteries', function (s) { menuItem(s, M_BMS); }],
+	['bat', function (s) { menuItem(s, M_BMS); tap(s, BTN_ENTER); }],
 	['network', function (s) { toPage(s, P_NET); }],
 	['mqtt', function (s) { toPage(s, P_MQTT); }],
 	['storage', function (s) { toPage(s, P_STORAGE); }],
@@ -1635,14 +1742,18 @@ var STILL_DEFS = [
 		s.inject('sd'); s.run(4500); toPage(s, P_ERRORS);
 	}],
 	['menu', function (s) { tap(s, BTN_ENTER); }],
-	['menu_end', function (s) { tap(s, BTN_ENTER); tap(s, BTN_UP); }],
-	['dev_detail', function (s) { menuItem(s, M_DEV); tap(s, BTN_DOWN); }],
-	['sensors_detail', function (s) { menuItem(s, M_SENS); }],
+	['menu_house', function (s) { group(s, 0); }],
+	['menu_devices', function (s) { group(s, 1); }],
+	['menu_status', function (s) { group(s, 2); }],
+	['menu_setup', function (s) { group(s, 3); }],
+	['dev_detail', function (s) { menuItem(s, M_DEV); tap(s, BTN_ENTER); }],
+	['sensors_detail', function (s) { menuItem(s, M_SENS); tap(s, BTN_ENTER); }],
 	['sensor_scan', function (s) { menuItem(s, M_SCAN); }],
 	['sensor_scan_run', function (s) { menuItem(s, M_SCAN); tap(s, BTN_ENTER); s.run(300); }],
 	['sensor_scan_done', function (s) { menuItem(s, M_SCAN); tap(s, BTN_ENTER); s.run(2000); }],
-	['meter_detail', function (s) { menuItem(s, M_MTR); }],
-	['bat_detail', function (s) { menuItem(s, M_BMS); }],
+	['sensor_scan_new', function (s) { menuItem(s, M_SCAN); tap(s, BTN_ENTER); s.run(2000); }, { newSensors: 1 }],
+	['meter_detail', function (s) { menuItem(s, M_MTR); tap(s, BTN_ENTER); }],
+	['bat_detail', function (s) { menuItem(s, M_BMS); taps(s, BTN_ENTER, 2); }],
 	['dip', function (s) { menuItem(s, M_DIP); }],
 	['ambient', function (s) { menuItem(s, M_AMB); }],
 	['ambient_edit', function (s) { menuItem(s, M_AMB); taps(s, BTN_DOWN, 2); tap(s, BTN_ENTER); }],
@@ -1654,11 +1765,13 @@ var STILL_DEFS = [
 	['factory_done', function (s) { menuItem(s, M_FAC); s.press(BTN_ENTER); s.run(5900); }],
 	['wifi', function (s) { menuItem(s, M_WIFI); }],
 	['wifi_open', function (s) { menuItem(s, M_WIFI); tap(s, BTN_ENTER); s.run(6000); }],
-	['restart', function (s) { tap(s, BTN_ENTER); tap(s, BTN_UP); tap(s, BTN_ENTER); }],
+	['restart', function (s) { menuItem(s, M_RESTART); }],
 	['signin', function (s) { s.inject('signin'); s.st.codeExp = s.t + 292500; s.run(400); }],
 	['identify', function (s) { s.inject('identify'); s.run(400); }],
 	['fwupdate', function (s) { s.inject('fwupdate'); s.run(50); }],
-	['saver', function (s) { s.run(s.saverMs + 600); }],
+	['saver', function (s) { s.fixedTime.h = 13; s.fixedTime.m = 40; s.fixedTime.s = 20; s.run(s.saverMs + 600); }],
+	['saver_night', function (s) { s.fixedTime.h = 20; s.fixedTime.m = 7; s.fixedTime.s = 20; s.run(s.saverMs + 600); }],
+	['saver_clock', function (s) { s.fixedTime.ok = 0; s.run(s.saverMs + 600); }],
 	['boot_logo', function (s) { s.run(5030); }, null, true],
 	['boot_check', function (s) { s.run(5600 + 60 + 6 * 150 + 100); }, null, true]
 ];
@@ -1708,7 +1821,7 @@ function paintDots(ctx, vis, cw, ch, tex) {
 		return;
 	}
 	var gap = dx >= 3 ? Math.max(1, Math.round(dx * 0.17)) : 0;
-	var lit = vis.dim ? mix(C_BG, C_LIT, 0.42) : C_LIT;
+	var lit = vis.dim ? mix(C_BG, C_LIT, vis.dim === true ? 0.42 : vis.dim) : C_LIT;
 	for (var pass = 0; pass < 2; pass++) {
 		if (pass === 0 && dx < 2.5) continue;
 		ctx.fillStyle = rgb(pass ? lit : C_UNLIT);
@@ -1730,7 +1843,9 @@ function still(cv, spec) {
 	var s = stillSim(spec), sc = spec.scale || 4;
 	cv = cv || document.createElement('canvas');
 	cv.width = W * sc; cv.height = H * sc;
-	paintDots(cv.getContext('2d'), s.visible(), cv.width, cv.height, !!spec.tex);
+	var vis = s.visible();
+	if (vis.dim) vis.dim = 0.75;				// a manual picture of the dimmed saver must stay readable
+	paintDots(cv.getContext('2d'), vis, cv.width, cv.height, !!spec.tex);
 	return cv;
 }
 function stillHex(spec) {
