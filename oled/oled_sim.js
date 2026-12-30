@@ -1640,10 +1640,13 @@ P.leds = function () {
 		return r;
 	}
 	r.led[0] = run;
-	r.led[1] = this.mqttOk() ? 1 : 0;
+	var mq = this.mqttOk(), lost = (mq ? 0 : 1) | (this.io[1].present && !this.io[1].chipOk ? 2 : 0);	// lost connection = 3 bright flashes of 0.1 s, 0.8 s pause, all in step (dev149)
+	if (!lost) st.tLost = 0; else if (!st.tLost) st.tLost = t;
+	var lp = lost ? (t - st.tLost) % 1300 : 0, tri = lost && lp < 500 && lp % 200 < 100 ? 1 : 0;
+	r.led[1] = mq ? 1 : tri;
 	r.led[2] = st.sdMounted ? 1 : 0;
 	r.led[3] = this.d.units ? ((t % 1000) < 940 ? 1 : 0) : 0;		// CAN OK: steady, short blip per heartbeat
-	r.led[4] = (this.io[1].present && (this.io[1].chipOk || run)) ? 1 : 0;
+	r.led[4] = !this.io[1].present ? 0 : this.io[1].chipOk ? 1 : tri;
 	r.ws = err ? [255, 0, 0] : amb.slice();
 	r.wsBright = u.scr === 0 ? 1 : 0.3;
 	return r;
